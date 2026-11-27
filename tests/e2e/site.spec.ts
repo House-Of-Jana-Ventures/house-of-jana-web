@@ -289,3 +289,25 @@ test("required fields are starred, and WhatsApp is offered as another way", asyn
   await expect(whatsapp).toHaveAttribute("href", "https://wa.me/message/IASCSFPAAMA6J1");
   await expect(whatsapp).toHaveAttribute("target", "_blank");
 });
+
+test("the home page numbers count up to their real values and stay there", async ({ page }) => {
+  await page.goto("/");
+  const numbers = page.getByRole("region", { name: "Jana Human Hair in numbers" });
+  await numbers.scrollIntoViewIfNeeded();
+  const shown = numbers.locator("dd span[aria-hidden]");
+  // The shop's bulk minimum in the tests is 25.
+  await expect(shown).toHaveText(["100%", "50+", "4", "25+"], { timeout: 5_000 });
+  await page.waitForTimeout(1_500);
+  await expect(shown).toHaveText(["100%", "50+", "4", "25+"]);
+  // Screen readers hear the final values.
+  await expect(numbers.locator("dd .sr-only")).toHaveText(["100%", "50+", "4", "25+"]);
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+  test("the home page numbers show their values at once", async ({ page }) => {
+    await page.goto("/");
+    const shown = page.getByRole("region", { name: "Jana Human Hair in numbers" }).locator("dd span[aria-hidden]");
+    await expect(shown).toHaveText(["100%", "50+", "4", "25+"]);
+  });
+});

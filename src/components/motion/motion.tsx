@@ -92,31 +92,36 @@ export function BlurWords({ text, className, delay = 0 }: { text: string; classN
 
 /** A number that counts up once it is seen, e.g. "50+" (React Bits "Count up"). */
 export function CountUp({ value, className }: { value: string; className?: string }) {
+  // Plain strings and a number, so the count isn't restarted on every update.
   const match = /^(\D*)(\d+)(.*)$/.exec(value);
+  const prefix = match?.[1] ?? "";
+  const target = match ? Number(match[2]) : 0;
+  const suffix = match?.[3] ?? "";
+  const counts = match !== null;
   const ref = useRef<HTMLSpanElement>(null);
   const seen = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
   const reduced = useReducedMotion();
-  const target = match ? Number(match[2]) : 0;
-  const [shown, setShown] = useState(reduced || !match ? target : 0);
+  const [shown, setShown] = useState(0);
 
   useEffect(() => {
-    if (!seen || reduced || !match) return;
+    if (!counts || reduced || !seen) return;
     const controls = animate(0, target, {
       duration: 1.4,
       ease: EASE,
       onUpdate: (v) => setShown(Math.round(v)),
+      onComplete: () => setShown(target),
     });
     return () => controls.stop();
-  }, [seen, reduced, match, target]);
+  }, [seen, reduced, counts, target]);
 
-  if (!match) return <span className={className}>{value}</span>;
+  if (!counts) return <span className={className}>{value}</span>;
   return (
     <span ref={ref} className={className}>
       <span className="sr-only">{value}</span>
       <span aria-hidden className="tabular-nums">
-        {match[1]}
-        {shown}
-        {match[3]}
+        {prefix}
+        {reduced ? target : shown}
+        {suffix}
       </span>
     </span>
   );
