@@ -24,7 +24,7 @@ const LINKS = [
   { href: "/account/orders", label: "Orders", note: "Pay, follow and order again", icon: Package },
   { href: "/account/addresses", label: "Addresses", note: "Delivery addresses in India and abroad", icon: MapPin },
   { href: "/account/profile", label: "Your details", note: "Name, phone, company and GSTIN", icon: UserRound },
-  { href: "/account/password", label: "Password", note: "Change it, or sign out everywhere", icon: KeyRound },
+  { href: "/account/security", label: "Signing in", note: "A code by email; sign out everywhere", icon: KeyRound },
 ];
 
 async function Overview() {

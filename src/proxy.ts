@@ -59,7 +59,7 @@ export async function proxy(request: NextRequest) {
     const signIn = new URL("/sign-in", request.url);
     signIn.searchParams.set("next", `${path}${request.nextUrl.search}`);
     response = NextResponse.redirect(signIn);
-  } else if (signedIn && (path === "/sign-in" || path === "/register")) {
+  } else if (signedIn && path === "/sign-in") {
     response = NextResponse.redirect(new URL(safeNext(request.nextUrl.searchParams.get("next")), request.url));
   } else {
     response = NextResponse.next({ request: { headers: request.headers } });

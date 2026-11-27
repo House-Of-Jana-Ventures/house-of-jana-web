@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BlurWords, Reveal, SpotlightCard } from "@/components/motion/motion";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -35,7 +36,9 @@ export default function HairGuidePage() {
       <section className="bg-jh-light">
         <div className="wrap py-10 lg:pt-10 lg:pb-14">
           <p className="eyebrow">The Jana hair guide</p>
-          <h1 className="mt-7 text-[3rem] text-jh-navy sm:text-[3.875rem]">Know your hair.</h1>
+          <h1 className="mt-7 text-[3rem] text-jh-navy sm:text-[3.875rem]">
+            <BlurWords text="Know your hair." delay={0.1} />
+          </h1>
           <p className="mt-5 text-base text-jh-ink">A clear guide to choosing for your business.</p>
         </div>
       </section>
@@ -46,13 +49,15 @@ export default function HairGuidePage() {
             {section.title}
           </h2>
           <ul className="mt-8 grid gap-8 md:grid-cols-2">
-            {section.cards.map((card) => (
-              <li key={card.name} className={cn("border border-jh-line px-7 pt-6 pb-10", card.tinted ? "bg-jh-light" : "bg-white")}>
-                <p className="eyebrow">{card.tag}</p>
-                <h3 className="mt-5 text-[2rem] text-jh-navy">{card.name}</h3>
-                <p className="mt-8 text-[0.9375rem] text-jh-ink">{card.lines[0]}</p>
-                <p className="mt-3 text-sm text-jh-ink">{card.lines[1]}</p>
-              </li>
+            {section.cards.map((card, ci) => (
+              <Reveal key={card.name} as="li" delay={ci * 0.12}>
+                <SpotlightCard className={cn("h-full border border-jh-line px-7 pt-6 pb-10", card.tinted ? "bg-jh-light" : "bg-white")}>
+                  <p className="eyebrow">{card.tag}</p>
+                  <h3 className="mt-5 text-[2rem] text-jh-navy">{card.name}</h3>
+                  <p className="mt-8 text-[0.9375rem] text-jh-ink">{card.lines[0]}</p>
+                  <p className="mt-3 text-sm text-jh-ink">{card.lines[1]}</p>
+                </SpotlightCard>
+              </Reveal>
             ))}
           </ul>
         </section>

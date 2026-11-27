@@ -9,7 +9,7 @@ const SECTIONS = [
   { href: "/account/orders", label: "Orders" },
   { href: "/account/addresses", label: "Addresses" },
   { href: "/account/profile", label: "Your details" },
-  { href: "/account/password", label: "Password" },
+  { href: "/account/security", label: "Signing in" },
 ] as const;
 
 /** My account's sections: a side menu, or a row of tabs that scrolls sideways on phones. */

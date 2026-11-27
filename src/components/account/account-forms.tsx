@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { changePassword, updateProfile } from "@/lib/account/actions";
+import { updateProfile } from "@/lib/account/actions";
 import { EMPTY } from "@/lib/shop/messages";
 import { Field, FormNote, SubmitButton } from "./form-bits";
 
@@ -33,23 +33,3 @@ export function ProfileForm({ defaults }: { defaults: Record<string, string> }) 
   );
 }
 
-export function PasswordForm() {
-  const [state, action] = useActionState(changePassword, EMPTY);
-  return (
-    // A fresh form after each success, so the boxes are empty again.
-    <form key={state.ok ? state.message : "form"} action={action} className="flex flex-col gap-4">
-      <FormNote state={state} />
-      <Field name="currentPassword" label="Current password" type="password" autoComplete="current-password" state={state} />
-      <Field
-        name="newPassword"
-        label="New password"
-        type="password"
-        autoComplete="new-password"
-        state={state}
-        hint="At least 8 characters, with at least one letter and one number."
-      />
-      <Field name="confirmPassword" label="New password again" type="password" autoComplete="new-password" state={state} />
-      <SubmitButton className="self-start">Change password</SubmitButton>
-    </form>
-  );
-}

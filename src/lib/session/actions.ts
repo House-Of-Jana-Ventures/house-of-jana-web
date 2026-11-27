@@ -52,44 +52,90 @@ async function settleCart(token: string, pending: string): Promise<boolean> {
   return added;
 }
 
-const SIGN_IN_FIELDS = ["email"] as const;
-
-export async function signIn(_: FormState, form: FormData): Promise<FormState> {
-  const email = String(form.get("email") ?? "").trim();
-  const password = String(form.get("password") ?? "");
-  const values = formValues(form, SIGN_IN_FIELDS);
-  if (!email || !password) return { ok: false, message: "Enter your email and password.", values };
-  let tokens: TokenPair;
-  try {
-    tokens = await api<TokenPair>("/auth/login", { method: "POST", body: { email, password } });
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 401)
-      return { ok: false, message: "That email and password don't match an account.", values };
-    return toFormState(error, values);
+export async function signOut(): Promise<void> {
+  const jar = await cookies();
+  const session = await getSession();
+  const refreshToken = jar.get(REFRESH_COOKIE)?.value;
+  if (session && refreshToken) {
+    await api("/auth/logout", { method: "POST", token: session.token, body: { refreshToken } }).catch(() => undefined);
   }
-  await keep(tokens);
-  const added = await settleCart(tokens.accessToken, String(form.get("add") ?? ""));
+  for (const cookie of clearedCookies(secureCookies())) jar.set(cookie.name, cookie.value, cookie.options);
   redrawAll();
-  redirect(withAdded(safeNext(String(form.get("next") ?? "")), added));
+  redirect("/shop");
 }
 
-const REGISTER_FIELDS = ["firstName", "lastName", "email", "phone", "companyName"] as const;
+// ── Sign-in by email code: the shop's one way in (owner, 2026-11-27) ────
 
-export async function register(_: FormState, form: FormData): Promise<FormState> {
-  const values = formValues(form, REGISTER_FIELDS);
-  const password = String(form.get("password") ?? "");
-  if (password !== String(form.get("confirmPassword") ?? ""))
-    return { ok: false, errors: { confirmPassword: ["The two passwords don't match."] }, values };
-  // The API keeps the phone optional; the shop needs it to reach buyers about orders.
+export interface CodeSent {
+  ok: boolean;
+  message?: string;
+  /** Seconds before another code may be asked for. */
+  resendIn?: number;
+  /** Only on test servers that can't send email: the code itself. */
+  devCode?: string;
+}
+
+/** Step 1: email a 6-digit code. */
+export async function sendSignInCode(emailInput: string): Promise<CodeSent> {
+  const email = emailInput.trim();
+  if (!email) return { ok: false, message: "Enter your email." };
+  try {
+    const sent = await api<{ resendInSeconds: number; devCode?: string }>("/auth/email/send", {
+      method: "POST",
+      body: { email },
+    });
+    return { ok: true, resendIn: sent.resendInSeconds, devCode: sent.devCode };
+  } catch (error) {
+    return { ok: false, message: toFormState(error).message ?? "The code couldn't be sent. Try again." };
+  }
+}
+
+export interface CodeChecked {
+  ok: boolean;
+  message?: string;
+  /** A new email: the last step (name and phone) needs this. */
+  signupToken?: string;
+}
+
+/** Step 2: check the code. A known customer is signed in and sent on; a new one gets a sign-up token. */
+export async function verifySignInCode(
+  emailInput: string,
+  codeInput: string,
+  next: string,
+  pending: string,
+): Promise<CodeChecked> {
+  const email = emailInput.trim();
+  const code = codeInput.replace(/\s+/g, "");
+  if (!/^\d{6}$/.test(code)) return { ok: false, message: "Enter the 6 digits from the email." };
+  let result: { needsProfile: boolean; session: TokenPair | null; signupToken: string | null };
+  try {
+    result = await api("/auth/email/verify", { method: "POST", body: { email, code } });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401)
+      return { ok: false, message: "This email belongs to a staff account. Sign in at the admin panel." };
+    return { ok: false, message: toFormState(error).message ?? "That code didn't work. Try again." };
+  }
+  if (result.needsProfile || !result.session) return { ok: true, signupToken: result.signupToken ?? "" };
+  await keep(result.session);
+  const added = await settleCart(result.session.accessToken, pending);
+  redrawAll();
+  redirect(withAdded(safeNext(next), added));
+}
+
+const PROFILE_FIELDS = ["firstName", "lastName", "phone", "companyName"] as const;
+
+/** Step 3 (new customers): name and phone, then the account and a session. */
+export async function completeSignUp(_: FormState, form: FormData): Promise<FormState> {
+  const values = formValues(form, PROFILE_FIELDS);
+  if (!values.firstName.trim()) return { ok: false, errors: { firstName: ["Enter your first name."] }, values };
   if (!values.phone.trim()) return { ok: false, errors: { phone: ["Enter a phone number."] }, values };
   const optional = (value: string) => (value.trim() ? value.trim() : undefined);
   let tokens: TokenPair;
   try {
-    tokens = await api<TokenPair>("/auth/register", {
+    tokens = await api<TokenPair>("/auth/email/complete", {
       method: "POST",
       body: {
-        email: values.email.trim(),
-        password,
+        signupToken: String(form.get("signupToken") ?? ""),
         firstName: values.firstName.trim(),
         lastName: optional(values.lastName),
         phone: internationalPhone(values.phone),
@@ -103,49 +149,4 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
   const added = await settleCart(tokens.accessToken, String(form.get("add") ?? ""));
   redrawAll();
   redirect(withAdded(safeNext(String(form.get("next") ?? "")), added));
-}
-
-export async function signOut(): Promise<void> {
-  const jar = await cookies();
-  const session = await getSession();
-  const refreshToken = jar.get(REFRESH_COOKIE)?.value;
-  if (session && refreshToken) {
-    await api("/auth/logout", { method: "POST", token: session.token, body: { refreshToken } }).catch(() => undefined);
-  }
-  for (const cookie of clearedCookies(secureCookies())) jar.set(cookie.name, cookie.value, cookie.options);
-  redrawAll();
-  redirect("/shop");
-}
-
-export async function forgotPassword(_: FormState, form: FormData): Promise<FormState> {
-  const values = formValues(form, ["email"]);
-  if (!values.email.trim()) return { ok: false, errors: { email: ["Enter your email."] }, values };
-  try {
-    await api("/auth/forgot-password", { method: "POST", body: { email: values.email.trim() } });
-  } catch (error) {
-    return toFormState(error, values);
-  }
-  return {
-    ok: true,
-    message: `If there's an account for ${values.email.trim()}, we've emailed a link to choose a new password. It works for 60 minutes. Check your spam folder too.`,
-  };
-}
-
-export async function resetPassword(_: FormState, form: FormData): Promise<FormState> {
-  const token = String(form.get("token") ?? "");
-  const newPassword = String(form.get("newPassword") ?? "");
-  if (newPassword !== String(form.get("confirmPassword") ?? ""))
-    return { ok: false, errors: { confirmPassword: ["The two passwords don't match."] } };
-  try {
-    await api("/auth/reset-password", { method: "POST", body: { token, newPassword } });
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 400 && error.errors.some((e) => e.field === "token"))
-      return toFormState(new ApiError(422, "INVALID_RESET_TOKEN", ""));
-    return toFormState(error);
-  }
-  // Every session was signed out by the reset, this browser's too.
-  const jar = await cookies();
-  for (const cookie of clearedCookies(secureCookies())) jar.set(cookie.name, cookie.value, cookie.options);
-  redrawAll();
-  redirect("/sign-in?note=password-changed");
 }

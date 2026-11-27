@@ -7,7 +7,7 @@ import { api, ApiError } from "@/lib/api/client";
 import type { Address, Cart, Order } from "@/lib/cart/types";
 import { addressBody, ADDRESS_FIELDS, internationalPhone } from "@/lib/checkout/address";
 import { ORDER_NUMBER } from "@/lib/checkout/payment";
-import { clearedCookies, secureCookies, sessionCookies, whoCookie, type TokenPair } from "@/lib/session/cookies";
+import { clearedCookies, secureCookies, whoCookie } from "@/lib/session/cookies";
 import { getSession, isSessionEnded, rememberCartCount, signInUrl } from "@/lib/session/session";
 import { formValues, toFormState, type FormState } from "@/lib/shop/messages";
 import { orderAgainNote } from "./rules";
@@ -130,22 +130,6 @@ export async function updateProfile(_: FormState, form: FormData): Promise<FormS
   (await cookies()).set(who.name, who.value, who.options);
   revalidatePath("/", "layout");
   return { ok: true, message: "Your details are saved.", values };
-}
-
-/** Changes the password; other devices are signed out, this one stays signed in. */
-export async function changePassword(_: FormState, form: FormData): Promise<FormState> {
-  const currentPassword = String(form.get("currentPassword") ?? "");
-  const newPassword = String(form.get("newPassword") ?? "");
-  if (newPassword !== String(form.get("confirmPassword") ?? ""))
-    return { ok: false, errors: { confirmPassword: ["The two new passwords don't match."] } };
-  let tokens: TokenPair | null = null;
-  const failed = await attempt("/account/password", undefined, async (token) => {
-    tokens = await api<TokenPair>("/auth/change-password", { method: "POST", token, body: { currentPassword, newPassword } });
-  });
-  if (failed) return failed;
-  const jar = await cookies();
-  for (const cookie of sessionCookies(tokens!, secureCookies(), Date.now())) jar.set(cookie.name, cookie.value, cookie.options);
-  return { ok: true, message: "Password changed. You're still signed in here; other devices were signed out." };
 }
 
 /** Signs out on every device, this one too. */

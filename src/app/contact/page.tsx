@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BlurWords, Reveal } from "@/components/motion/motion";
 import { site, telHref } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -27,7 +28,9 @@ export default function ContactPage() {
         <div className="wrap flex flex-col justify-between gap-4 py-10 sm:flex-row sm:items-end lg:pb-12">
           <div>
             <p className="eyebrow">Contact Jana Human Hair</p>
-            <h1 className="mt-7 text-[2.75rem] text-jh-navy sm:text-[3.4375rem]">A direct line to our craft.</h1>
+            <h1 className="mt-7 text-[2.75rem] text-jh-navy sm:text-[3.4375rem]">
+              <BlurWords text="A direct line to our craft." delay={0.1} />
+            </h1>
             <p className="mt-5 text-base text-jh-ink">Orders, samples or a new partnership. Let’s talk.</p>
           </div>
           <p className="eyebrow sm:mr-36">Quote replies within 2 hours</p>
@@ -75,7 +78,7 @@ export default function ContactPage() {
         </ul>
       </section>
 
-      <section aria-labelledby="find-us" className="wrap mt-16">
+      <Reveal as="section" className="wrap mt-16">
         <p className="eyebrow">Find us</p>
         <h2 id="find-us" className="mt-5 text-[2.375rem] text-jh-navy">
           Rooted in West Bengal.
@@ -95,7 +98,7 @@ export default function ContactPage() {
             </li>
           ))}
         </ul>
-      </section>
+      </Reveal>
 
       <section aria-labelledby="good-to-know" className="wrap mt-16">
         <h2 id="good-to-know" className="eyebrow font-sans">

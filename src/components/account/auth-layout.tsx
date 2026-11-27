@@ -56,17 +56,3 @@ export function TradeAuthLayout({
     </div>
   );
 }
-
-/** The narrow pages (forgot and reset password): one centred column. */
-export function AuthCard({ eyebrow = "Account access", title, intro, children }: { eyebrow?: string; title: string; intro?: ReactNode; children: ReactNode }) {
-  return (
-    <section className="wrap py-14">
-      <div className="mx-auto max-w-[576px]">
-        <p className="eyebrow">{eyebrow}</p>
-        <h1 className="mt-6 text-[2.375rem] text-jh-navy sm:text-[2.6875rem]">{title}</h1>
-        {intro ? <div className="mt-5 text-sm leading-[1.5] text-jh-ink">{intro}</div> : null}
-        <div className="mt-12">{children}</div>
-      </div>
-    </section>
-  );
-}

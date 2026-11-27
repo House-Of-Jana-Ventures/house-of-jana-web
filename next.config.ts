@@ -10,6 +10,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/thankyou", destination: "/", permanent: true },
+      // One way in since 2026-11-27: a code by email (no passwords, no separate sign-up).
+      { source: "/register", destination: "/sign-in", permanent: false },
+      { source: "/forgot-password", destination: "/sign-in", permanent: false },
+      { source: "/reset-password", destination: "/sign-in", permanent: false },
+      { source: "/account/password", destination: "/account/security", permanent: true },
       // Removed in phase J3: the range is in the shop, the community story on About.
       { source: "/products", destination: "/shop", permanent: true },
       { source: "/community-initiatives", destination: "/about", permanent: true },

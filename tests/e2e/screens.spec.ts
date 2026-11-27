@@ -13,8 +13,6 @@ const PAGES = [
   ["hair-guide", "/hair-guide"],
   ["contact", "/contact"],
   ["sign-in", "/sign-in"],
-  ["register", "/register"],
-  ["forgot", "/forgot-password"],
   ["cart", "/cart"],
   ["account", "/account"],
 ] as const;

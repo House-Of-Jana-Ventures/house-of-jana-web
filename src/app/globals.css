@@ -180,6 +180,9 @@
 
 /* Buttons of the design: navy, 4px corners, Inter 13px. */
 @utility btn-navy {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: inline-flex;
   min-height: 3rem;
   align-items: center;
@@ -193,6 +196,24 @@
   transition: background-color 0.2s;
   &:hover {
     background: var(--jh-deep);
+  }
+  /* A soft light that sweeps across on hover (Spectrum UI's shimmer buttons). */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.2) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  &:hover::after {
+    transform: translateX(120%);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      display: none;
+    }
   }
   &:focus-visible {
     outline: 2px solid var(--jh-bright);

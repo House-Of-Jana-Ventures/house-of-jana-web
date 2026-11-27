@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { buyer, chooseStraight18, field, fillRegistration } from "./support";
+import { buyer, chooseStraight18, enterEmailAndCode, field, fillRegistration } from "./support";
 
 /**
  * My account (JS3) against the test API (scripts/e2e.mjs): orders and their
@@ -34,7 +34,7 @@ async function orderOne(page: Page, quantity: number) {
 }
 
 test("orders: list, filters, cancel before paying, order again", async ({ page }) => {
-  await page.goto("/register");
+  await page.goto("/sign-in");
   await fillRegistration(page, buyer("Nila"));
   const first = await orderOne(page, 2);
   const second = await orderOne(page, 3);
@@ -69,7 +69,7 @@ test("orders: list, filters, cancel before paying, order again", async ({ page }
 });
 
 test("addresses: add one abroad, edit, make default, delete", async ({ page }) => {
-  await page.goto("/register");
+  await page.goto("/sign-in");
   await fillRegistration(page, buyer("Rafi"));
   await page.goto("/account/addresses");
   await expect(page.getByText("No addresses yet.")).toBeVisible();
@@ -110,9 +110,10 @@ test("addresses: add one abroad, edit, make default, delete", async ({ page }) =
   await expect(page.getByRole("main").getByRole("listitem").filter({ hasText: "Kolkata", visible: true })).toHaveCount(0);
 });
 
-test("details and password: the header follows the new name; the new password works", async ({ page }) => {
+test("details and signing in: the header follows the new name; sign out everywhere, then back in with a code", async ({ page }) => {
+  test.setTimeout(120_000);
   const tara = buyer("Tara");
-  await page.goto("/register");
+  await page.goto("/sign-in");
   await fillRegistration(page, tara);
   await page.goto("/account/profile");
   await expect(page.getByText(tara.email)).toBeVisible();
@@ -123,35 +124,24 @@ test("details and password: the header follows the new name; the new password wo
   await expect(page.getByRole("main").getByRole("status")).toHaveText("Your details are saved.");
   await expect(page.getByRole("button", { name: "Account menu for Tarini" })).toBeVisible();
 
-  await page.getByRole("navigation", { name: "My account" }).getByRole("link", { name: "Password" }).click();
-  await field(page, "Current password").fill("wrong-one-123");
-  await field(page, "New password", { exact: true }).fill("Moonlight2027");
-  await field(page, "New password again").fill("Moonlight2027");
-  await page.getByRole("button", { name: "Change password" }).click();
-  await expect(page.getByText("Your current password is incorrect.")).toBeVisible();
-  await field(page, "Current password").fill(tara.password);
-  await field(page, "New password", { exact: true }).fill("Moonlight2027");
-  await field(page, "New password again").fill("Moonlight2027");
-  await page.getByRole("button", { name: "Change password" }).click();
-  await expect(page.getByRole("main").getByRole("status")).toContainText("Password changed.");
-  // Still signed in here.
-  await page.goto("/account");
-  await expect(page.getByRole("heading", { name: "Hello, Tarini" })).toBeVisible();
+  await page.getByRole("navigation", { name: "My account" }).getByRole("link", { name: "Signing in" }).click();
+  await expect(page.getByRole("heading", { name: "A code by email" })).toBeVisible();
 
+  // The old address still leads here.
   await page.goto("/account/password");
+  await expect(page).toHaveURL(/\/account\/security$/);
   await page.getByRole("button", { name: "Sign out everywhere" }).click();
   await expect(page.getByText("You're signed out on every device.")).toBeVisible();
-  await field(page, "Email").fill(tara.email);
-  await field(page, "Password", { exact: true }).fill("Moonlight2027");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForTimeout(31_000); // one code per 30 seconds per email
+  await enterEmailAndCode(page, tara.email);
   await expect(page).toHaveURL(/\/shop$/);
 });
 
 test("my account fits a phone and passes the accessibility check", async ({ page }) => {
-  await page.goto("/register");
+  await page.goto("/sign-in");
   await fillRegistration(page, buyer("Ira"));
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ["/account", "/account/orders", "/account/addresses", "/account/profile", "/account/password"]) {
+  for (const path of ["/account", "/account/orders", "/account/addresses", "/account/profile", "/account/security"]) {
     await page.goto(path);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
     const widths = await page.evaluate(() => ({ page: document.documentElement.scrollWidth, screen: window.innerWidth }));

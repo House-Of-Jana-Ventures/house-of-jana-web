@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BulkQuote } from "@/components/home/bulk-quote";
+import { BlurWords, Reveal } from "@/components/motion/motion";
 import { site, telHref } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -15,7 +16,9 @@ export default function WholesalePage() {
     <div className="wrap grid gap-12 py-12 lg:grid-cols-[440px_1fr] lg:gap-16">
       <div className="lg:pt-3">
         <p className="eyebrow">Bulk &amp; trade desk</p>
-        <h1 className="mt-8 text-[3rem] text-jh-navy sm:text-[3.375rem]">Let’s grow your business.</h1>
+        <h1 className="mt-8 text-[3rem] text-jh-navy sm:text-[3.375rem]">
+          <BlurWords text={"Let’s grow\nyour business."} delay={0.1} />
+        </h1>
         <p className="mt-8 text-[1.0625rem] leading-[1.5] text-jh-ink">
           For salons, wig makers, extension brands &amp; importers.
         </p>
@@ -39,7 +42,9 @@ export default function WholesalePage() {
           {site.email}
         </a>
       </div>
-      <BulkQuote />
+      <Reveal delay={0.2}>
+        <BulkQuote />
+      </Reveal>
     </div>
   );
 }

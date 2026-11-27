@@ -29,7 +29,7 @@ export function SignedOutPanel({
               Sign in
             </Link>
             <Link
-              href={`/register${query}`}
+              href={`/sign-in${query}`}
               className="inline-flex h-[50px] w-[220px] items-center justify-center rounded-[4px] bg-white text-[0.8125rem] text-jh-navy hover:bg-jh-soft"
             >
               Create an account

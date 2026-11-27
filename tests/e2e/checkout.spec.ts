@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { asAdmin, buyer, chooseStraight18, field, fillRegistration, resetLinkToken } from "./support";
+import { asAdmin, buyer, chooseStraight18, field, fillRegistration, shownCode } from "./support";
 
 /**
  * Accounts, cart and checkout against the test API (scripts/e2e.mjs): the
@@ -28,8 +28,6 @@ test("signed out, Add to cart signs up first, then the item is in the cart and t
   await expect(page).toHaveURL(/\/sign-in\?next=.*bulk-hair.*&add=/);
   await expect(page.getByText("Your item goes into the cart straight after")).toBeVisible();
 
-  await page.getByRole("link", { name: "Create an account" }).click();
-  await expect(page).toHaveURL(/\/register\?next=.*&add=/);
   await fillRegistration(page, meera);
 
   // Back on the product, with the cart open.
@@ -143,47 +141,42 @@ test("a double click on Place order places one order", async ({ page }) => {
   expect(mine).toHaveLength(1);
 });
 
-test("sign out, sign in again; forgot and reset password", async ({ page }) => {
+test("one way in: sign out, then sign in again with a new code; old sign-up and password pages lead there", async ({ page }) => {
+  test.setTimeout(120_000);
   const sam = buyer("Sam");
   await page.goto("/register");
   await fillRegistration(page, sam);
   await page.getByRole("button", { name: "Account menu for Sam" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign in" }).first()).toBeVisible();
 
   // Signed out, the cart invites to sign in, and comes back after.
   await page.goto("/cart");
   await expect(page.getByRole("heading", { name: "Your next order starts here." })).toBeVisible();
   await page.getByRole("main").getByRole("link", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fcart/);
+  // A code went to this email at sign-up: one code per 30 seconds.
+  await page.waitForTimeout(31_000);
   await field(page, "Email").fill(sam.email);
-  await field(page, "Password").fill("wrong-password-1");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("main").getByRole("alert")).toHaveText("That email and password don't match an account.");
-  await expect(field(page, "Email")).toHaveValue(sam.email);
+  await page.getByRole("button", { name: "Email me a code" }).click();
+  const code = await shownCode(page);
+  await field(page, "6-digit code").fill(code === "000000" ? "111111" : "000000");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("isn't right");
+  await field(page, "6-digit code").fill(code);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page).toHaveURL(/\/cart$/);
+  // A known customer is never asked for the last step again.
+  await expect(page.getByRole("heading", { name: "Your cart", level: 1 })).toBeVisible();
 
-  await page.getByRole("link", { name: "Forgot password?" }).click();
-  await expect(page.getByRole("heading", { name: "Forgot your password?" })).toBeVisible();
-  await field(page, "Email").fill(sam.email);
-  await page.getByRole("button", { name: "Email me a link" }).click();
-  await expect(page.getByRole("main").getByRole("status")).toContainText("we've emailed a link");
-
-  await page.goto(`/reset-password?token=${await resetLinkToken(sam.email)}`);
-  await field(page, "New password", { exact: true }).fill("NewSunshine2027");
-  await field(page, "New password again").fill("NewSunshine2027");
-  await page.getByRole("button", { name: "Save the new password" }).click();
-  await expect(page.getByText("Your password has been changed.")).toBeVisible();
-  await field(page, "Email").fill(sam.email);
-  await field(page, "Password", { exact: true }).fill("NewSunshine2027");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/shop$/);
-
-  await page.goto("/reset-password?token=short");
-  await expect(page.getByRole("heading", { name: "This link doesn't work" })).toBeVisible();
+  for (const old of ["/register", "/forgot-password", "/reset-password?token=abc"]) {
+    await page.goto(old);
+    await expect(page).toHaveURL(/\/cart$|\/shop$|\/$/); // signed in: the sign-in page sends on
+  }
 });
 
 test("account pages are out of search engines and pass the accessibility check", async ({ page }) => {
-  for (const path of ["/sign-in", "/register", "/forgot-password"]) {
+  for (const path of ["/sign-in"]) {
     await page.goto(path);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
     const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
