@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AuthCard } from "@/components/account/auth-card";
+import { AuthCard } from "@/components/account/auth-layout";
 import { ResetPasswordForm } from "@/components/account/auth-forms";
 
 export const metadata: Metadata = { title: "Choose a new password" };

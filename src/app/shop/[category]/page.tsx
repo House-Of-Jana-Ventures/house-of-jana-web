@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { CatalogHeader, CatalogSidebar, PricesBand, SamplesBand, WhyJana } from "@/components/shop/catalog";
-import { Section } from "@/components/site/section";
+import { Breadcrumb, BulkBand, CatalogIntro, CatalogSidebar, Pages, ProductsLead } from "@/components/shop/catalog";
 import { ShopCard, ShopGrid, ShopUnavailable } from "@/components/shop/shop-card";
 import { findCategory, getFilters, getMenu, getProducts, getShopRules } from "@/lib/shop/api";
-import { categoryTrail } from "@/lib/shop/categories";
+import { categoryOfProduct, categoryTrail } from "@/lib/shop/categories";
 import { formatSelected, listingHref, parseSelected, toggle } from "@/lib/shop/filters";
 import { cn } from "@/lib/utils";
 
@@ -31,14 +30,13 @@ export default function CategoryPage(props: PageProps<"/shop/[category]">) {
   );
 }
 
-const CHIP = "rounded-lg bg-jh-light px-3 py-1.5 text-sm transition-colors hover:bg-muted";
-const CHIP_ON = "bg-jh-navy font-semibold text-white hover:bg-jh-deep";
-const TAG = "rounded-full bg-white px-2.5 py-1 font-semibold text-jh-navy shadow-sm hover:bg-muted";
+const CHIP = "rounded-[3px] border border-jh-field bg-white px-3 py-1.5 text-xs text-jh-navy transition-colors hover:bg-jh-light";
+const CHIP_ON = "border-jh-navy bg-jh-navy text-white hover:bg-jh-navy";
 
 /**
- * One category (owner's design, phase J4): the categories and this
- * category's filters on the left, the chosen filters as removable tags, and
- * the products.
+ * One category (the Figma design): the categories and this category's
+ * filters on the left, the chosen filters as removable tags, and the
+ * products two across.
  */
 async function CategoryContent({ params, searchParams }: PageProps<"/shop/[category]">) {
   const [{ category: slug }, query] = await Promise.all([params, searchParams]);
@@ -47,9 +45,9 @@ async function CategoryContent({ params, searchParams }: PageProps<"/shop/[categ
   if (!category) {
     if (menu === null) {
       return (
-        <Section>
+        <div className="wrap py-16">
           <ShopUnavailable />
-        </Section>
+        </div>
       );
     }
     notFound();
@@ -64,47 +62,41 @@ async function CategoryContent({ params, searchParams }: PageProps<"/shop/[categ
     getShopRules(),
   ]);
   const path = `/shop/${category.slug}`;
-  const above = (categoryTrail(menu, category.slug) ?? []).slice(0, -1);
   const anyFilter = Object.keys(selected).length > 0 || available;
   const chosen = Object.entries(selected).flatMap(([name, values]) => values.map((value) => ({ name, value })));
   const pageHref = (n: number) => `${listingHref(path, selected, available)}${anyFilter ? "&" : "?"}page=${n}`;
+  const above = (categoryTrail(menu, category.slug) ?? []).slice(0, -1);
+  const total = products?.total ?? 0;
 
   return (
     <>
-      <CatalogHeader
-        eyebrow="The Jana Human Hair shop"
+      <CatalogIntro
+        trail={
+          <Breadcrumb
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Products", href: "/shop" },
+              ...above.map((parent) => ({ label: parent.name, href: `/shop/${parent.slug}` })),
+              { label: category.name },
+            ]}
+          />
+        }
         title={category.name}
-        intro={
-          category.description ??
-          "Prices are per piece: one price for small quantities, and a lower bulk price from a set number of pieces, shown on each product."
-        }
-        breadcrumb={
-          <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-            <Link href="/shop" className="hover:text-jh-deep hover:underline">
-              Shop
-            </Link>{" "}
-            {above.map((parent) => (
-              <span key={parent.id}>
-                /{" "}
-                <Link href={`/shop/${parent.slug}`} className="hover:text-jh-deep hover:underline">
-                  {parent.name}
-                </Link>{" "}
-              </span>
-            ))}
-            / <span aria-current="page">{category.name}</span>
-          </nav>
-        }
+        intro={category.description ?? "Direct supply. Transparent bulk pricing. Crafted in Midnapore."}
+        count={products ? `${total} product${total === 1 ? "" : "s"}` : undefined}
       />
-      <PricesBand bulkMinQty={rules?.bulkMinQty ?? 10} />
 
-      <section aria-labelledby="results-heading" className="w-full bg-jh-light px-4 py-12 sm:px-6">
-        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-12">
+      <section aria-labelledby="results-heading" className="wrap mt-12">
+        <h2 id="results-heading" className="sr-only">
+          Products
+        </h2>
+        <div className="grid gap-12 lg:grid-cols-[228px_1fr] lg:gap-[52px]">
           <CatalogSidebar menu={menu ?? []} current={category.slug}>
             {filters && filters.options.length > 0 ? (
-              <div className="flex flex-col gap-4 border-t border-border pt-4">
+              <div className="flex flex-col gap-6">
                 {filters.options.map((option) => (
                   <div key={option.name} role="group" aria-label={option.name}>
-                    <p className="mb-1.5 text-xs font-bold tracking-[0.15em] text-muted-foreground uppercase">{option.name}</p>
+                    <p className="eyebrow mb-3">{option.name}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {option.values.map((value) => {
                         const on = selected[option.name]?.includes(value) ?? false;
@@ -132,7 +124,7 @@ async function CategoryContent({ params, searchParams }: PageProps<"/shop/[categ
                   Can be ordered now
                 </Link>
                 {anyFilter ? (
-                  <Link href={path} scroll={false} className="text-sm font-semibold text-jh-deep hover:underline">
+                  <Link href={path} scroll={false} className="link-arrow text-xs">
                     Clear filters
                   </Link>
                 ) : null}
@@ -140,60 +132,46 @@ async function CategoryContent({ params, searchParams }: PageProps<"/shop/[categ
             ) : null}
           </CatalogSidebar>
 
-          <div className="flex flex-col gap-5 lg:col-span-9">
-            <h2 id="results-heading" className="sr-only">
-              Products
-            </h2>
+          <div className="flex flex-col gap-6">
             {products === null ? (
               <ShopUnavailable />
             ) : (
               <>
+                <ProductsLead bulkMinQty={rules?.bulkMinQty ?? 10} />
                 {category.children.length > 0 ? (
                   <nav aria-label={`Inside ${category.name}`} className="flex flex-wrap gap-2">
                     {category.children.map((child) => (
-                      <Link
-                        key={child.id}
-                        href={`/shop/${child.slug}`}
-                        className="rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-jh-navy shadow-sm ring-1 ring-border hover:bg-jh-light"
-                      >
-                        {child.name} <span className="font-normal text-muted-foreground">{child.productCount}</span>
+                      <Link key={child.id} href={`/shop/${child.slug}`} className={CHIP}>
+                        {child.name} <span className="text-jh-ink">{child.productCount}</span>
                       </Link>
                     ))}
                   </nav>
                 ) : null}
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
-                    {chosen.length > 0 || available ? <span className="text-muted-foreground">Chosen:</span> : null}
+                {chosen.length > 0 || available ? (
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="text-jh-ink">Chosen:</span>
                     {chosen.map(({ name, value }) => (
                       <Link
                         key={`${name}:${value}`}
                         href={listingHref(path, toggle(selected, name, value), available)}
                         scroll={false}
                         aria-label={`Remove ${name}: ${value}`}
-                        className={TAG}
+                        className={CHIP}
                       >
                         {value} ×
                       </Link>
                     ))}
                     {available ? (
-                      <Link
-                        href={listingHref(path, selected, false)}
-                        scroll={false}
-                        aria-label="Remove: can be ordered now"
-                        className={TAG}
-                      >
+                      <Link href={listingHref(path, selected, false)} scroll={false} aria-label="Remove: can be ordered now" className={CHIP}>
                         Can be ordered now ×
                       </Link>
                     ) : null}
                   </div>
-                  <p role="status" className="text-sm font-bold text-jh-deep">
-                    {products.total} product{products.total === 1 ? "" : "s"}
-                  </p>
-                </div>
+                ) : null}
                 {products.items.length === 0 ? (
-                  <p className="rounded-xl bg-white p-8 text-center text-muted-foreground shadow-sm">
+                  <p className="bg-jh-light p-8 text-center text-sm text-jh-ink">
                     Nothing matches these choices.{" "}
-                    <Link href={path} className="font-semibold text-jh-deep underline">
+                    <Link href={path} className="text-jh-navy underline">
                       Clear filters
                     </Link>
                   </p>
@@ -201,38 +179,18 @@ async function CategoryContent({ params, searchParams }: PageProps<"/shop/[categ
                   <ShopGrid>
                     {products.items.map((product) => (
                       <li key={product.id}>
-                        <ShopCard product={product} />
+                        <ShopCard product={product} category={categoryOfProduct(menu, product.slug)?.name ?? category.name} />
                       </li>
                     ))}
                   </ShopGrid>
                 )}
-                {products.totalPages > 1 ? (
-                  <nav aria-label="Pages" className="flex items-center justify-between rounded-xl bg-white p-4 text-sm shadow-sm">
-                    <span className="text-muted-foreground">
-                      Page <strong className="text-jh-navy">{products.page}</strong> of {products.totalPages}
-                    </span>
-                    <span className="flex gap-2 font-semibold">
-                      {products.page > 1 ? (
-                        <Link href={pageHref(products.page - 1)} className="rounded-lg bg-jh-light px-3.5 py-1.5 text-jh-navy hover:bg-muted">
-                          ← Previous
-                        </Link>
-                      ) : null}
-                      {products.page < products.totalPages ? (
-                        <Link href={pageHref(products.page + 1)} className="rounded-lg bg-jh-navy px-3.5 py-1.5 text-white hover:bg-jh-deep">
-                          Next →
-                        </Link>
-                      ) : null}
-                    </span>
-                  </nav>
-                ) : null}
+                <Pages page={products.page} totalPages={products.totalPages} href={pageHref} />
               </>
             )}
           </div>
         </div>
       </section>
-
-      <WhyJana />
-      <SamplesBand />
+      <BulkBand />
     </>
   );
 }

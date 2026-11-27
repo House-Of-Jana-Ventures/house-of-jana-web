@@ -110,5 +110,7 @@ export function secureCookies(): boolean {
 
 /** Pages that need a signed-in buyer. */
 export function needsSession(path: string): boolean {
+  // The cart and My account themselves show an invitation to sign in (the Figma design).
+  if (path === "/cart" || path === "/account") return false;
   return ["/cart", "/checkout", "/account"].some((p) => path === p || path.startsWith(`${p}/`));
 }

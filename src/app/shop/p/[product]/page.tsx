@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Section } from "@/components/site/section";
+import { Breadcrumb } from "@/components/shop/catalog";
 import { ShopUnavailable } from "@/components/shop/shop-card";
 import { ProductView } from "@/components/shop/product-view";
 import { site } from "@/content/site";
@@ -67,39 +67,46 @@ async function ProductContent({ params }: PageProps<"/shop/p/[product]">) {
   if (product === "missing") notFound();
   if (product === "unavailable") {
     return (
-      <Section>
+      <div className="wrap py-16">
         <ShopUnavailable />
-      </Section>
+      </div>
     );
   }
   const category = product.categories[0];
 
   return (
-    <Section className="bg-white">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(productJsonLd(product)).replace(/</g, String.fromCharCode(92) + "u003c"),
         }}
       />
-      <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
-        <Link href="/shop" className="hover:text-jh-deep hover:underline">
-          Shop
-        </Link>
-        {category ? (
-          <>
-            {" / "}
-            <Link href={`/shop/${category.slug}`} className="hover:text-jh-deep hover:underline">
-              {category.name}
-            </Link>
-          </>
-        ) : null}
-        {" / "}
-        <span aria-current="page">{product.name}</span>
-      </nav>
-      <Suspense>
-        <ProductView product={product} />
-      </Suspense>
-    </Section>
+      <div className="wrap pt-7">
+        <Breadcrumb
+          items={[
+            { label: "Products", href: "/shop" },
+            ...(category ? [{ label: category.name, href: `/shop/${category.slug}` }] : []),
+            { label: product.name },
+          ]}
+        />
+        <div className="mt-10">
+          <Suspense>
+            <ProductView product={product} />
+          </Suspense>
+        </div>
+      </div>
+      <section className="wrap mt-24 mb-16">
+        <div className="flex flex-col items-start justify-between gap-5 bg-jh-light px-7 py-6 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-[1.6875rem] text-jh-navy">Made for your business.</h2>
+            <p className="mt-3 text-[0.8125rem] text-jh-ink">Custom colour &amp; private labelling on request.</p>
+          </div>
+          <Link href="/contact" className="link-arrow shrink-0 whitespace-pre sm:mr-20">
+            {"Talk to our trade desk  ↗"}
+          </Link>
+        </div>
+      </section>
+    </>
   );
 }

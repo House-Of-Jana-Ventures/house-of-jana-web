@@ -30,3 +30,16 @@ export function productsUnder(category: MenuCategory): MenuProduct[] {
   walk(category);
   return out;
 }
+
+/** The deepest category listing this product (for its label on cards), or null. */
+export function categoryOfProduct(menu: MenuCategory[] | null, productSlug: string): MenuCategory | null {
+  let found: MenuCategory | null = null;
+  const walk = (nodes: MenuCategory[]) => {
+    for (const node of nodes) {
+      if (node.products.some((p) => p.slug === productSlug)) found = node;
+      walk(node.children);
+    }
+  };
+  walk(menu ?? []);
+  return found;
+}

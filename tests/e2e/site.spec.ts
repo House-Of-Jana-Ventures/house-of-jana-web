@@ -2,9 +2,11 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const PAGES = [
-  { path: "/", heading: "Crafted for a Natural Finish" },
-  { path: "/about", heading: "About Jana Human Hair" },
-  { path: "/contact", heading: "Contact Jana Human Hair" },
+  { path: "/", heading: "Rooted in craft. Made for your business." },
+  { path: "/about", heading: "Five decades. One family craft." },
+  { path: "/wholesale", heading: "Let’s grow your business." },
+  { path: "/hair-guide", heading: "Know your hair." },
+  { path: "/contact", heading: "A direct line to our craft." },
 ];
 
 const contactButton = (page: Page) => page.getByRole("button", { name: "Contact us" }).last();
@@ -84,8 +86,8 @@ test("what was typed survives the server's checks", async ({ page }) => {
 });
 
 test("the bulk quote form checks, then sends the choices to the inbox and thanks", async ({ page }) => {
-  await page.goto("/");
-  const desk = page.getByRole("region", { name: "Buying for a salon or a wig business?" });
+  await page.goto("/wholesale");
+  const desk = page.getByRole("region", { name: "Tell us what you need." });
   await desk.getByRole("button", { name: "Send my quote request" }).click();
   await expect(desk.getByText("Please enter your name.")).toBeVisible();
 
@@ -105,9 +107,9 @@ test("old WordPress addresses redirect; /?contact opens the form; /contact is th
   await page.goto("/?contact");
   await expect(dialog(page)).toBeVisible();
   await page.goto("/contact");
-  await expect(page.getByRole("heading", { level: 1, name: "Contact Jana Human Hair" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "A direct line to our craft." })).toBeVisible();
   await expect(page.getByRole("link", { name: "Chat on WhatsApp" })).toHaveAttribute("href", /wa\.me/);
-  await expect(page.getByRole("button", { name: "Send my quote request" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Request a quote" }).first()).toHaveAttribute("href", "/wholesale");
   for (const old of ["/thankyou", "/0xf8d554fb/", "/tag/0xf8d554fb/"]) {
     await page.goto(old);
     await expect(page.getByRole("heading", { level: 1, name: PAGES[0].heading })).toBeVisible();
@@ -121,51 +123,28 @@ test("old WordPress addresses redirect; /?contact opens the form; /contact is th
   expect(missing?.status()).toBe(404);
 });
 
-test("the hair-type card switches between Virgin Remy, Non-Remy and Raw Temple", async ({ page }) => {
+test("the home page: hero, numbers with the shop's bulk minimum, story and steps", async ({ page }) => {
   await page.goto("/");
-  const tabs = page.getByRole("tablist", { name: "Kinds of hair" });
-  const panel = page.getByRole("tabpanel");
-  await expect(panel).toContainText("Virgin Remy Single Drawn");
-  await tabs.getByRole("tab", { name: "Non-Remy" }).click();
-  await expect(tabs.getByRole("tab", { name: "Non-Remy" })).toHaveAttribute("aria-selected", "true");
-  await expect(panel).toContainText("Non-Remy Double Drawn");
-  await tabs.getByRole("tab", { name: "Raw Temple" }).click();
-  await expect(panel).toContainText("Temple, single donor");
+  const nav = page.getByRole("navigation", { name: "Main" }).first();
+  await expect(nav.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: /Explore the collection/ })).toHaveAttribute("href", "/shop");
+  const numbers = page.getByRole("region", { name: "Jana Human Hair in numbers" });
+  await expect(numbers).toContainText("50+");
+  await expect(numbers).toContainText("Pieces for bulk pricing");
+  await expect(page.getByRole("heading", { name: "Five decades. One family craft." })).toBeVisible();
+  await page.getByRole("link", { name: /Meet Jana Human Hair/ }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await nav.getByRole("link", { name: "Home" }).click();
+  for (const step of ["Choose", "Quote", "Receive"]) await expect(page.getByText(step, { exact: true })).toBeVisible();
 });
 
-test("the bulk price estimator uses the shop's real rule: single below the minimum, bulk from it", async ({ page }) => {
-  await page.goto("/");
-  const estimator = page.getByRole("region", { name: "How ordering works" });
-  const product = estimator.getByLabel("Product");
-  await product.selectOption((await product.locator("option", { hasText: "Bulk hair" }).getAttribute("value"))!);
-  const output = estimator.locator("output");
-  // It starts at the product's bulk minimum.
-  const min = Number((await output.textContent())!.match(/\d+/)![0]);
-  const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
-  await expect(estimator.getByText("from ₹5,200", { exact: true })).toBeVisible();
-  await expect(estimator.getByText(`from ${inr(min * 5200)}`, { exact: true })).toBeVisible();
-  // One fewer: the single price.
-  await estimator.getByLabel("Quantity").focus();
-  await page.keyboard.press("ArrowLeft");
-  await expect(output).toHaveText(`${min - 1} pieces`);
-  await expect(estimator.getByText("Single price · 1 more for bulk")).toBeVisible();
-  await expect(estimator.getByText(`from ${inr((min - 1) * 6000)}`, { exact: true })).toBeVisible();
-});
-
-test("three customers' words show as cards", async ({ page }) => {
-  await page.goto("/");
-  const reviews = page.getByRole("region", { name: "What our customers say" });
-  for (const name of ["Mei Ling", "Emily Roberts", "Sophia Klein"]) await expect(reviews.getByText(name)).toBeVisible();
-});
-
-test.describe("with reduced motion", () => {
-  test.use({ reducedMotion: "reduce" });
-  test("content shows at once and numbers don't count", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.getByText("Story of Jana Human Hair")).toBeVisible();
-    await expect(page.getByText("years of craftsmanship").last()).toBeVisible();
-    await expect(page.locator("section[aria-labelledby=story-heading] dd").first()).toContainText("50+");
-  });
+test("the hair guide compares Remy and Non-Remy, single and double drawn", async ({ page }) => {
+  await page.goto("/hair-guide");
+  for (const name of ["Remy", "Non-Remy", "Single drawn", "Double drawn"]) {
+    await expect(page.getByRole("heading", { level: 3, name, exact: true })).toBeVisible();
+  }
+  await page.getByRole("link", { name: /Ask about samples/ }).click();
+  await expect(page).toHaveURL(/\/wholesale$/);
 });
 
 test("accessibility: no serious problems on any page or in the form", async ({ page }) => {
@@ -250,7 +229,7 @@ test("while the form pops up, the page still scrolls and works, and focus stays 
 
   // A link behind it works, and the form stays open with what was typed.
   await form.getByLabel("Name").fill("Mei Ling");
-  await page.getByRole("navigation", { name: "Main" }).first().getByRole("link", { name: "About" }).click();
+  await page.getByRole("navigation", { name: "Main" }).first().getByRole("link", { name: "Our story" }).click();
   await expect(page).toHaveURL(/\/about$/);
   await expect(form).toBeVisible();
   await expect(form.getByLabel("Name")).toHaveValue("Mei Ling");
@@ -309,30 +288,4 @@ test("required fields are starred, and WhatsApp is offered as another way", asyn
   const whatsapp = form.getByRole("link", { name: /Chat with us on WhatsApp/ });
   await expect(whatsapp).toHaveAttribute("href", "https://wa.me/message/IASCSFPAAMA6J1");
   await expect(whatsapp).toHaveAttribute("target", "_blank");
-});
-
-test("numbers and sections still show after visiting another page and coming back", async ({ page }) => {
-  await page.goto("/");
-  const stats = page.locator("section[aria-labelledby=story-heading] dd span[aria-hidden]");
-  // The numbers sit in the story section and count up once scrolled into view.
-  await stats.first().scrollIntoViewIfNeeded();
-  await expect(stats.first()).toHaveText("50+", { timeout: 5_000 });
-  const nav = page.getByRole("navigation", { name: "Main" }).first();
-  for (const other of ["About"]) {
-    await nav.getByRole("link", { name: other }).click();
-    await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toBeVisible();
-    await nav.getByRole("link", { name: "Home" }).click();
-    await stats.filter({ visible: true }).first().scrollIntoViewIfNeeded();
-    await expect(stats.filter({ visible: true }).first()).toHaveText("50+", { timeout: 5_000 });
-    await expect(stats.filter({ visible: true }).nth(1)).toHaveText("4");
-  }
-  // Every section on the page appears as it's scrolled to.
-  await scrollThrough(page);
-  const invisible = await page.evaluate(
-    () =>
-      [...document.querySelectorAll<HTMLElement>("[data-reveal]")].filter(
-        (e) => e.getClientRects().length > 0 && getComputedStyle(e).opacity === "0",
-      ).length,
-  );
-  expect(invisible).toBe(0);
 });

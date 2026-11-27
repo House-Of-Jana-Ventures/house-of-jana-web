@@ -32,19 +32,18 @@ async function untilShown(page: import("@playwright/test").Page, path: string, c
 test("Bulk hair sells at the bulk price from 10 pieces: card, product page and cart", async ({ page }) => {
   test.setTimeout(240_000);
   await untilShown(page, "/shop", async () => {
-    await expect(page.getByRole("link", { name: /Bulk hair/ }).filter({ hasText: "Bulk, 10+" })).toBeVisible({ timeout: 1_000 });
+    await expect(page.getByRole("link", { name: /Bulk hair/ }).filter({ hasText: "10+ pieces · Bulk" })).toBeVisible({ timeout: 1_000 });
   });
   // The card's small-quantity line follows the product's own minimum.
-  await expect(page.getByRole("link", { name: /Bulk hair/ }).filter({ hasText: "Bulk, 10+" })).toContainText("1–9 pieces:");
-  await expect(page.getByText("one price for small quantities, and a lower bulk price from a set number of pieces")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Bulk hair/ }).filter({ hasText: "10+ pieces · Bulk" })).toContainText("1–9 pieces");
 
   await page.goto("/register");
   await fillRegistration(page, buyer("Dia"));
   const prices = page.getByRole("region", { name: "Prices" });
   await untilShown(page, "/shop/p/bulk-hair", async () => {
-    await expect(prices).toContainText("1 to 9 pieces", { timeout: 1_000 });
+    await expect(prices).toContainText("1–9 pieces", { timeout: 1_000 });
   });
-  await expect(prices).toContainText("10 pieces or more");
+  await expect(prices).toContainText("10+ pieces · Bulk");
   await field(page, /Quantity/).fill("9");
   await expect(prices).toContainText("Add 1 more for the bulk price.");
   await field(page, /Quantity/).fill("10");

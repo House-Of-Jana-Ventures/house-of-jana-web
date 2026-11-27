@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import type React from "react";
 import { forgotPassword, register, resetPassword, signIn } from "@/lib/session/actions";
 import { EMPTY } from "@/lib/shop/messages";
+import { site } from "@/content/site";
 import { Field, FormNote, SubmitButton } from "./form-bits";
 
-const PASSWORD_HINT = "At least 8 characters, with at least one letter and one number.";
+const PASSWORD_HINT = "At least 8 characters, with one letter and one number.";
 
 /** Where to go after signing in, and an item waiting to be added, carried between the sign-in pages. */
 interface Carry {
@@ -30,79 +30,60 @@ function Hidden({ next, add }: Carry) {
 export function SignInForm(carry: Carry) {
   const [state, action] = useActionState(signIn, EMPTY);
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form action={action} className="flex flex-col">
       <Hidden {...carry} />
       <FormNote state={state} />
-      <Field name="email" label="Email" type="email" autoComplete="email" inputMode="email" state={state} />
-      <Field name="password" label="Password" type="password" autoComplete="current-password" state={state} />
-      <Link href="/forgot-password" className="-mt-2 self-end text-sm text-jh-deep hover:underline">
+      <div className="flex flex-col gap-7">
+        <Field name="email" label="Email" type="email" autoComplete="email" inputMode="email" placeholder="you@company.com" state={state} />
+        <Field name="password" label="Password" type="password" autoComplete="current-password" placeholder="Enter your password" state={state} />
+      </div>
+      <Link href="/forgot-password" className="mt-4 self-end text-xs text-jh-navy hover:underline">
         Forgot password?
       </Link>
-      <SubmitButton>Sign in</SubmitButton>
-      <p className="text-center text-sm text-muted-foreground">
-        New here?{" "}
-        <Link href={`/register${carried(carry)}`} className="font-semibold text-jh-deep hover:underline">
+      <SubmitButton className="mt-8">Sign in</SubmitButton>
+      <p className="mt-7 text-[0.8125rem] whitespace-pre text-jh-navy">
+        {"New to Jana?  "}
+        <Link href={`/register${carried(carry)}`} className="hover:underline">
           Create an account
         </Link>
+        {"  ↗"}
+      </p>
+      <p className="mt-10 text-xs whitespace-pre text-jh-ink">
+        {"Need help?  "}
+        <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="hover:underline">
+          Chat on WhatsApp
+        </a>
+        {"  ↗"}
       </p>
     </form>
-  );
-}
-
-/** A numbered part of the sign-up form (owner's design, phase J4). */
-function Step({ n, title, aside, children }: { n: number; title: string; aside?: string; children: React.ReactNode }) {
-  return (
-    <fieldset className="flex flex-col gap-4">
-      <legend className="mb-4 flex w-full flex-wrap items-center justify-between gap-2">
-        <span className="flex items-center gap-2">
-          <span aria-hidden className="flex size-7 items-center justify-center rounded-full bg-jh-deep text-xs font-bold text-white">
-            {n}
-          </span>
-          <span className="text-lg font-bold text-jh-navy">{title}</span>
-        </span>
-        {aside ? <span className="text-xs text-muted-foreground">{aside}</span> : null}
-      </legend>
-      {children}
-    </fieldset>
   );
 }
 
 export function RegisterForm(carry: Carry) {
   const [state, action] = useActionState(register, EMPTY);
   return (
-    <form action={action} className="flex flex-col gap-8">
+    <form action={action} className="flex flex-col">
       <Hidden {...carry} />
       <FormNote state={state} />
-      <Step n={1} title="You and your business" aside="Company and last name are optional">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field name="firstName" label="First name" autoComplete="given-name" state={state} />
-          <Field name="lastName" label="Last name" autoComplete="family-name" optional state={state} />
-          <Field name="email" label="Email" type="email" autoComplete="email" inputMode="email" state={state} />
-          <Field
-            name="phone"
-            label="Phone"
-            type="tel"
-            autoComplete="tel"
-            inputMode="tel"
-            state={state}
-            hint="An Indian mobile, or another number with its country code (e.g. +971 50 123 4567)."
-          />
-        </div>
-        <Field name="companyName" label="Company" autoComplete="organization" optional state={state} />
-      </Step>
-      <Step n={2} title="Choose a password">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field name="password" label="Password" type="password" autoComplete="new-password" state={state} hint={PASSWORD_HINT} />
-          <Field name="confirmPassword" label="Password again" type="password" autoComplete="new-password" state={state} />
-        </div>
-      </Step>
-      <SubmitButton className="w-full bg-jh-navy text-white hover:bg-jh-deep">Create account</SubmitButton>
-      <p className="text-center text-sm text-muted-foreground">
-        Already have an account?{" "}
-        <Link href={`/sign-in${carried(carry)}`} className="font-semibold text-jh-deep hover:underline">
+      <div className="grid gap-x-6 gap-y-6 sm:grid-cols-2">
+        <Field name="firstName" label="First name" autoComplete="given-name" placeholder="First name" state={state} />
+        <Field name="lastName" label="Last name" autoComplete="family-name" placeholder="Last name" optional state={state} />
+        <Field name="email" label="Email" type="email" autoComplete="email" inputMode="email" placeholder="you@company.com" className="sm:col-span-2" state={state} />
+        <Field name="phone" label="Phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="Country code + number" state={state} />
+        <Field name="companyName" label="Company" autoComplete="organization" placeholder="Business name" optional state={state} />
+        <Field name="password" label="Password" type="password" autoComplete="new-password" placeholder="Create password" state={state} />
+        <Field name="confirmPassword" label="Password again" type="password" autoComplete="new-password" placeholder="Repeat password" state={state} />
+      </div>
+      <p className="mt-5 text-[0.6875rem] text-jh-ink">{PASSWORD_HINT}</p>
+      <SubmitButton className="mt-10">Create account</SubmitButton>
+      <p className="mt-7 text-[0.8125rem] whitespace-pre text-jh-navy">
+        {"Already have an account?  "}
+        <Link href={`/sign-in${carried(carry)}`} className="hover:underline">
           Sign in
         </Link>
+        {"  ↗"}
       </p>
+      <p className="mt-9 text-[0.6875rem] text-jh-ink">No approval needed. You’re signed in straight away.</p>
     </form>
   );
 }
@@ -111,10 +92,13 @@ export function ForgotPasswordForm() {
   const [state, action] = useActionState(forgotPassword, EMPTY);
   if (state.ok) return <FormNote state={state} />;
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form action={action} className="flex flex-col gap-6">
       <FormNote state={state} />
-      <Field name="email" label="Email" type="email" autoComplete="email" inputMode="email" state={state} />
-      <SubmitButton>Email me a link</SubmitButton>
+      <Field name="email" label="Email" type="email" autoComplete="email" inputMode="email" placeholder="you@company.com" state={state} />
+      <SubmitButton className="mt-5">Email me a link</SubmitButton>
+      <Link href="/sign-in" className="link-arrow mt-4 whitespace-pre">
+        {"Back to sign in  ↗"}
+      </Link>
     </form>
   );
 }

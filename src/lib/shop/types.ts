@@ -49,6 +49,8 @@ export interface ProductCard {
   bulkMinQty: number;
   prices: Prices;
   available: boolean;
+  /** Some option ships from stock now (else what can be ordered is made to order). */
+  inStock?: boolean;
 }
 
 export interface ShopVariant {

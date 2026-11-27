@@ -1,12 +1,13 @@
 import Image from "next/image";
 import { Suspense } from "react";
 import { getMenu } from "@/lib/shop/api";
-import { Header } from "./header";
+import { AnnouncementBar, Header } from "./header";
 import { HeaderAccount } from "./header-account";
 
 /**
- * The header with the shop's menu (read from the API, cached for about a
- * minute) and the buyer's account and cart (personal, filled in per visit).
+ * The header with the shop's categories (for the phone menu; read from the
+ * API, cached for about a minute) and the buyer's account and cart
+ * (personal, filled in per visit).
  */
 export async function SiteHeader() {
   const menu = await getMenu();
@@ -14,7 +15,7 @@ export async function SiteHeader() {
     <Header
       menu={menu ?? []}
       account={
-        <Suspense fallback={<span className="size-11" />}>
+        <Suspense fallback={<span className="h-11 w-32" />}>
           <HeaderAccount />
         </Suspense>
       }
@@ -22,13 +23,24 @@ export async function SiteHeader() {
   );
 }
 
-/** Shown for a moment while the header loads: the same bar with the logo. */
+/** Shown for a moment while the header loads: the same bars with the logo. */
 export function HeaderFallback() {
   return (
-    <div className="sticky top-0 z-30 h-16 border-b border-border bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center px-4 sm:px-6">
-        <Image src="/images/logo-strong.png" alt="Jana Human Hair" width={317} height={140} className="h-11 w-auto" />
+    <>
+      <AnnouncementBar />
+      <div className="sticky top-0 z-30 bg-white">
+        <div className="wrap">
+          <div className="flex h-[100px] items-center border-b border-jh-line max-lg:h-20">
+            <Image
+              src="/images/figma/logo.png"
+              alt="Jana Human Hair"
+              width={317}
+              height={140}
+              className="h-[54px] w-auto max-lg:h-11"
+            />
+          </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

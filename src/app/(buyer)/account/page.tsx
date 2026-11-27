@@ -7,7 +7,8 @@ import { OrderRow } from "@/components/account/order-row";
 import { ShopUnavailable } from "@/components/shop/shop-card";
 import { api } from "@/lib/api/client";
 import type { OrderSummary } from "@/lib/cart/types";
-import { isSessionEnded, requireSession, signInUrl } from "@/lib/session/session";
+import { getSession, isSessionEnded, signInUrl } from "@/lib/session/session";
+import { SignedOutPanel } from "@/components/account/signed-out";
 
 export const metadata: Metadata = { title: "My account" };
 
@@ -27,7 +28,21 @@ const LINKS = [
 ];
 
 async function Overview() {
-  const session = await requireSession("/account");
+  const session = await getSession();
+  if (!session) {
+    return (
+      <>
+        <p className="eyebrow">Your business at Jana</p>
+        <h1 className="mt-7 text-[2.75rem] text-jh-navy sm:text-[3.5rem]">My account</h1>
+        <SignedOutPanel
+          title="Your business, in one place."
+          text="Sign in to follow orders, pay and order again."
+          next="/account"
+          promises={["Follow every order", "Order again, easily", "Direct bulk pricing"]}
+        />
+      </>
+    );
+  }
   let waiting: OrderSummary[];
   let recent: OrderSummary[];
   try {

@@ -77,8 +77,8 @@ describe("session cookies", () => {
   });
 
   it("asks for a session on the cart, checkout and account pages only", () => {
-    expect(["/cart", "/checkout", "/account/orders/JH-100001"].every(needsSession)).toBe(true);
-    expect(["/shop", "/cartography", "/sign-in", "/"].some(needsSession)).toBe(false);
+    expect(["/checkout", "/account/orders/JH-100001", "/account/profile"].every(needsSession)).toBe(true);
+    expect(["/shop", "/cartography", "/sign-in", "/", "/cart", "/account"].some(needsSession)).toBe(false);
   });
 });
 

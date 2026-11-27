@@ -151,8 +151,10 @@ test("sign out, sign in again; forgot and reset password", async ({ page }) => {
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
 
-  // The cart needs signing in, and comes back after.
+  // Signed out, the cart invites to sign in, and comes back after.
   await page.goto("/cart");
+  await expect(page.getByRole("heading", { name: "Your next order starts here." })).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fcart/);
   await field(page, "Email").fill(sam.email);
   await field(page, "Password").fill("wrong-password-1");

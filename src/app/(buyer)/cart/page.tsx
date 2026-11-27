@@ -9,7 +9,8 @@ import { site, telHref } from "@/content/site";
 import { api } from "@/lib/api/client";
 import { groupByProduct, pieces } from "@/lib/cart/rules";
 import type { Cart } from "@/lib/cart/types";
-import { isSessionEnded, requireSession, signInUrl } from "@/lib/session/session";
+import { getSession, isSessionEnded, signInUrl } from "@/lib/session/session";
+import { SignedOutPanel } from "@/components/account/signed-out";
 import { rupees } from "@/lib/shop/prices";
 import { cn } from "@/lib/utils";
 
@@ -33,58 +34,45 @@ const STEPS = [
  */
 export default function CartPage(props: PageProps<"/cart">) {
   return (
-    <>
-      <section className="w-full bg-white px-4 py-8 shadow-[0_4px_20px_rgba(11,37,69,0.04)] sm:px-6">
-        <div className="mx-auto max-w-6xl">
-          <p className={`${EYEBROW} text-jh-deep`}>
-            <Link href="/shop" className="hover:underline">
-              Shop
-            </Link>{" "}
-            <span className="text-muted-foreground">/ Your cart</span>
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-jh-navy sm:text-4xl">Your cart</h1>
-          <p className="mt-1 text-muted-foreground">Check your items, quantities and prices, then go to checkout.</p>
-        </div>
-      </section>
-      <div className="w-full bg-jh-light px-4 py-5 sm:px-6">
-        <ol aria-label="Order steps" className="mx-auto grid max-w-6xl grid-cols-2 gap-2 lg:grid-cols-4">
-          {STEPS.map((step, i) => (
-            <li
-              key={step.title}
-              aria-current={i === 0 ? "step" : undefined}
-              className={cn("flex items-center gap-3 rounded-xl p-3", i === 0 ? "bg-white shadow-sm" : "bg-white/50")}
-            >
-              <span
-                className={cn(
-                  "flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold",
-                  i === 0 ? "bg-jh-navy text-white" : "bg-jh-light text-muted-foreground",
-                )}
-              >
-                {i + 1}
-              </span>
-              <span className="min-w-0">
-                <span className={cn("block truncate text-sm font-semibold", i === 0 ? "text-jh-navy" : "text-muted-foreground")}>
-                  {step.title}
-                </span>
-                <span className={cn("block truncate text-xs", i === 0 ? "text-jh-deep" : "text-muted-foreground")}>{step.note}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <section className="w-full px-4 py-10 sm:px-6">
-        <div className="mx-auto max-w-6xl">
-          <Suspense fallback={<p className="text-muted-foreground">Loading your cart…</p>}>
-            <CartContent {...props} />
-          </Suspense>
-        </div>
-      </section>
-    </>
+    <div className="wrap pt-10 pb-16">
+      <p className="eyebrow">Your selection</p>
+      <h1 className="mt-7 text-[2.75rem] text-jh-navy sm:text-[3.5rem]">Your cart</h1>
+      <Suspense fallback={<p className="mt-10 text-jh-ink">Loading your cart…</p>}>
+        <CartContent {...props} />
+      </Suspense>
+    </div>
+  );
+}
+
+/** The real order steps, shown above a cart with items. */
+function OrderSteps() {
+  return (
+    <ol aria-label="Order steps" className="mt-10 grid grid-cols-2 gap-px bg-jh-line lg:grid-cols-4">
+      {STEPS.map((step, i) => (
+        <li key={step.title} aria-current={i === 0 ? "step" : undefined} className="flex items-center gap-3 bg-white p-4">
+          <span className={cn("text-xs", i === 0 ? "text-jh-deep" : "text-jh-ink")}>0{i + 1}</span>
+          <span className="min-w-0">
+            <span className={cn("block truncate text-sm", i === 0 ? "text-jh-navy" : "text-jh-ink")}>{step.title}</span>
+            <span className="block truncate text-xs text-jh-ink">{step.note}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
 async function CartContent({ searchParams }: PageProps<"/cart">) {
-  const session = await requireSession("/cart");
+  const session = await getSession();
+  if (!session) {
+    return (
+      <SignedOutPanel
+        title="Your next order starts here."
+        text="Sign in to view your cart and order direct."
+        next="/cart"
+        promises={["GST-inclusive prices", "Bulk prices from 10+ pieces", "India & worldwide"]}
+      />
+    );
+  }
   const params = await searchParams;
   const note = typeof params.note === "string" ? params.note : "";
   // After "Order again" on an order page.
@@ -128,6 +116,7 @@ async function CartContent({ searchParams }: PageProps<"/cart">) {
   const groups = groupByProduct(cart);
   return (
     <div className="flex flex-col gap-8">
+      <OrderSteps />
       <BulkMeter groups={groups} />
       <div className="grid items-start gap-8 lg:grid-cols-12">
         <div className="flex flex-col gap-5 lg:col-span-8">

@@ -29,24 +29,17 @@ export const site = {
   ],
 } as const;
 
-/** The thin bar above the header: short, true promises. */
-export const announcements = [
-  "100% natural human hair, handcrafted in Midnapore",
-  "Lower bulk prices on every product",
-  "Shipped across India and to 4 continents",
-] as const;
+/** The thin bar above the header (the Figma design). */
+export const announcement = "Temple-sourced. Handcrafted in India. Shipped worldwide.";
 
-/**
- * The main menu ("Contact us" sits beside it, linking to /contact).
- * Links with # go to a section of the home page; `wide` ones show from
- * large screens up (and always in the phone menu).
- */
-export const nav: readonly { label: string; href: string; wide?: boolean }[] = [
+/** The main menu (the Figma design). */
+export const nav: readonly { label: string; href: string }[] = [
   { label: "Home", href: "/" },
-  { label: "About", href: "/about" },
   { label: "Products", href: "/shop" },
-  { label: "Bulk & wholesale", href: "/#quick-rfq" },
-  { label: "Hair education", href: "/#hair-education", wide: true },
+  { label: "Our story", href: "/about" },
+  { label: "Wholesale", href: "/wholesale" },
+  { label: "Hair guide", href: "/hair-guide" },
+  { label: "Contact", href: "/contact" },
 ];
 
 /** "+91 80176 79521" → "tel:+918017679521". */

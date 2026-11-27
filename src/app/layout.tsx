@@ -1,25 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Alexandria, Geist, Lora } from "next/font/google";
+import { Inter, Lora } from "next/font/google";
 import { Suspense } from "react";
 import { ContactProvider } from "@/components/contact/contact-context";
 import { ContactWidget } from "@/components/contact/contact-widget";
-import { AnnouncementBar } from "@/components/site/announcement-bar";
 import { Footer } from "@/components/site/footer";
 import { HeaderFallback, SiteHeader } from "@/components/site/site-header";
 import { site } from "@/content/site";
-// Redaction 10 (page titles) is self-hosted from @fontsource; the others come from Google Fonts.
-import "@fontsource/redaction-10/latin-400.css";
-import "@fontsource/redaction-10/latin-700.css";
 import "./globals.css";
 
-/**
- * The owner's font mix (2026-11): Redaction 10 for page titles, Lora for
- * section headings and quotes, Geist for reading text, and Alexandria for
- * buttons, menus and small labels.
- */
-const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+/** The Figma design (2026-11): Lora for headings, Inter for everything else. */
+const sans = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const serif = Lora({ variable: "--font-lora", subsets: ["latin"], style: ["normal", "italic"] });
-const label = Alexandria({ variable: "--font-alexandria", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -69,7 +60,7 @@ const organization = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${sans.variable} ${serif.variable} ${label.variable} h-full antialiased`}>
+    <html lang="en-IN" className={`${sans.variable} ${serif.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         {/* Without JavaScript, nothing waits for an animation to appear. */}
         <noscript>
@@ -88,7 +79,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <ContactProvider>
-          <AnnouncementBar />
           <Suspense fallback={<HeaderFallback />}>
             <SiteHeader />
           </Suspense>

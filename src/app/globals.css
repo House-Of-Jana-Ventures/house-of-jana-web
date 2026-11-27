@@ -7,11 +7,14 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-lora);
-  --font-display: "Redaction 10", var(--font-lora), Georgia, serif;
-  --font-label: var(--font-alexandria), var(--font-geist-sans), sans-serif;
+  --font-heading: var(--font-lora), Georgia, serif;
+  --color-jh-line: var(--border);
+  --color-jh-field: var(--input);
+  --color-jh-ink: var(--muted-foreground);
+  --color-jh-mist: var(--accent);
+  --color-jh-soft: var(--muted);
   --color-jh-light: var(--jh-light);
   --color-jh-bright: var(--jh-bright);
   --color-jh-deep: var(--jh-deep);
@@ -62,7 +65,7 @@
   --jh-deep: #006a96; /* 5.3:1 on the light blue, so small text reads easily */
   --jh-navy: #0b2545;
 
-  --background: var(--jh-light);
+  --background: #ffffff;
   --foreground: var(--jh-navy);
   --card: #ffffff;
   --card-foreground: var(--jh-navy);
@@ -85,7 +88,7 @@
   --chart-3: var(--jh-navy);
   --chart-4: #7fd3f1;
   --chart-5: #35506b;
-  --radius: 0.5rem; /* the owner's design (phase J4) */
+  --radius: 0.25rem; /* the Figma design: 4px buttons, 3px fields, square panels */
   --sidebar: #ffffff;
   --sidebar-foreground: var(--jh-navy);
   --sidebar-primary: var(--jh-bright);
@@ -142,31 +145,118 @@
   }
 }
 
-/*
- * The font mix: page titles in Redaction 10, other headings (and the
- * serif touches such as quotes) in Lora, reading text in Geist, and
- * buttons, menus and the small upper-case labels in Alexandria.
- */
+/* The Figma design: headings in Lora (regular weight, tight lines), all else in Inter. */
 @layer base {
   h1,
   h2,
   h3 {
-    @apply font-heading tracking-tight text-balance;
+    @apply font-heading font-normal text-balance;
+    line-height: 1.18;
   }
-  h1 {
-    font-family: var(--font-display);
-    letter-spacing: 0;
+}
+
+/* Small upper-case labels above headings ("THE COLLECTION"). */
+@utility eyebrow {
+  font-size: 0.625rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--jh-deep);
+}
+
+/* The page width of the design: 1312px of content inside 64px margins. */
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1440px;
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
   }
-  button,
-  nav,
-  label,
-  .uppercase {
-    font-family: var(--font-label);
+  @media (width >= 64rem) {
+    padding-inline: 4rem;
   }
-  /* Prose inside nav or labels (e.g. long help text) stays in the reading font. */
-  nav p,
-  label p {
-    font-family: var(--font-sans);
+}
+
+/* Buttons of the design: navy, 4px corners, Inter 13px. */
+@utility btn-navy {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 4px;
+  background: var(--jh-navy);
+  padding-inline: 1.75rem;
+  font-size: 0.8125rem;
+  color: #ffffff;
+  transition: background-color 0.2s;
+  &:hover {
+    background: var(--jh-deep);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--jh-bright);
+    outline-offset: 2px;
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+@utility btn-pale {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 4px;
+  background: var(--jh-light);
+  padding-inline: 1.75rem;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+  transition: background-color 0.2s;
+  &:hover {
+    background: var(--muted);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--jh-bright);
+    outline-offset: 2px;
+  }
+}
+
+/* "Request a quote  ↗": a quiet text link with an arrow. */
+@utility link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--jh-navy);
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+/* Form fields of the design: white, a pale blue line, 3px corners. */
+@utility field {
+  height: 3rem;
+  width: 100%;
+  border-radius: 3px;
+  border: 1px solid var(--input);
+  background: #ffffff;
+  padding-inline: 0.8rem;
+  font-size: 0.8125rem;
+  color: var(--jh-navy);
+  outline: none;
+  &::placeholder {
+    color: var(--muted-foreground);
+  }
+  &:focus-visible {
+    border-color: var(--jh-bright);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--jh-bright) 25%, transparent);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--destructive);
   }
 }
 
@@ -331,11 +421,3 @@
   }
 }
 
-/* Small spaced capitals above a heading. */
-@utility eyebrow {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--jh-deep);
-}
