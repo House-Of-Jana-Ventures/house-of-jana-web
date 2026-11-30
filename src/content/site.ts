@@ -9,7 +9,7 @@ export const site = {
   url: "https://janahumanhair.com",
   description:
     "Jana Human Hair, a unit of House of Jana Ventures Pvt. Ltd., manufactures and exports natural human hair from West Bengal: Non-Remy double drawn, Virgin Remy single drawn, wefts, extensions and wigs.",
-  email: "janahumanhair@gmail.com",
+  email: "contact@janahumanhair.com",
   phones: ["+91 80176 79521", "+91 82829 06789"],
   /** Opens a WhatsApp chat with the business. */
   whatsapp: "https://wa.me/message/IASCSFPAAMA6J1",

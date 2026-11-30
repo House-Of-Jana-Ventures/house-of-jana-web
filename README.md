@@ -16,9 +16,10 @@ npm run dev                 # http://localhost:3000
 
 | Setting              | Meaning                                                                                                       |
 | -------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `GMAIL_USER`         | The Gmail account that sends the contact-form emails. `janahumanhair@gmail.com`.                                   |
+| `GMAIL_USER`         | The Google account that signs in to send the contact-form emails (`sritanu@janahumanhair.com`).                |
 | `GMAIL_APP_PASSWORD` | A Google app password for that account. Without it, development only logs enquiries; production refuses. |
-| `CONTACT_TO`         | Where enquiries go. Default `janahumanhair@gmail.com`.                                                             |
+| `MAIL_FROM`          | The address the emails show as from, an alias of that account. `contact@janahumanhair.com`.                    |
+| `CONTACT_TO`         | Where enquiries go. Default `contact@janahumanhair.com`.                                                      |
 
 ## Scripts
 
