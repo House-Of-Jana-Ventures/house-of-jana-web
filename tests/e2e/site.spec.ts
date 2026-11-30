@@ -36,9 +36,9 @@ test("every page has its heading, the menu and the footer details", async ({ pag
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     await expect(page.getByRole("navigation", { name: "Main" }).first()).toBeVisible();
     const footer = page.getByRole("contentinfo");
-    await expect(footer.getByRole("link", { name: "janahumanhair@gmail.com" })).toHaveAttribute(
+    await expect(footer.getByRole("link", { name: "contact@janahumanhair.com" })).toHaveAttribute(
       "href",
-      "mailto:janahumanhair@gmail.com",
+      "mailto:contact@janahumanhair.com",
     );
     await expect(footer.getByRole("link", { name: "+91 80176 79521" })).toHaveAttribute(
       "href",

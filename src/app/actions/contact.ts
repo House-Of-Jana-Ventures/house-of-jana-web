@@ -74,7 +74,8 @@ async function deliver(values: ContactValues, page: string): Promise<boolean> {
     return true;
   }
 
-  const from = { name: site.name, address: user };
+  // MAIL_FROM: the shop address the emails show (an alias of GMAIL_USER), e.g. contact@janahumanhair.com.
+  const from = { name: site.name, address: process.env.MAIL_FROM?.trim() || user };
   try {
     await gmail(user, pass).sendMail({
       from,
