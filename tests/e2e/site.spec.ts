@@ -11,7 +11,7 @@ const PAGES = [
 const contactButton = (page: Page) => page.getByRole("button", { name: "Contact us" }).last();
 const dialog = (page: Page) => page.getByRole("dialog", { name: "Contact us" });
 
-// The form pops up by itself (at once on landing on Home, otherwise every 15 seconds) until a message is sent; most tests start as if one had been.
+// The form pops up by itself (once per visit, 30 seconds after arriving) unless it was opened or a message sent; most tests start as if one had been.
 test.beforeEach(async ({ page }, testInfo) => {
   if (/pops? up/.test(testInfo.title)) return;
   await page.addInitScript(() => sessionStorage.setItem("jh-contact-sent", "1"));
@@ -161,11 +161,13 @@ test("the bot trap is out of reach of autofill and form-filling assistants", asy
   await expect(dialog(page).locator('input[name="website"]')).toHaveCount(0);
 });
 
-test("the form pops up every 15 seconds, even after closing, in its usual place", async ({ page }) => {
+test("the form pops up once, 30 seconds after arriving, in its usual place", async ({ page }) => {
+  // Fast-forwarding the page's clock runs its timers, which takes real time.
+  test.setTimeout(90_000);
   await page.clock.install();
   await page.goto("/about");
   await page.waitForLoadState("networkidle");
-  await page.clock.runFor(14_000);
+  await page.clock.runFor(29_000);
   await expect(dialog(page)).toBeHidden();
   await page.clock.runFor(1_500);
   await expect(dialog(page)).toBeVisible();
@@ -176,35 +178,34 @@ test("the form pops up every 15 seconds, even after closing, in its usual place"
   expect(box.width).toBeLessThanOrEqual(400);
   expect(box.y + box.height).toBeGreaterThan(viewport.height - 140);
 
-  // Closed: back again 15 seconds later.
+  // Closed: it doesn't come back this visit, even after a reload.
   await dialog(page).getByRole("button", { name: "Close" }).first().click();
   await expect(dialog(page)).toBeHidden();
-  await page.clock.runFor(14_000);
+  await page.clock.runFor(35_000);
   await expect(dialog(page)).toBeHidden();
-  await page.clock.runFor(1_500);
-  await expect(dialog(page)).toBeVisible();
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await page.clock.runFor(31_000);
+  await expect(dialog(page)).toBeHidden();
 });
 
-test("landing on the home page, the form pops up at once, then 15 seconds after closing", async ({ page }) => {
+test("on the home page too, the form pops up only after 30 seconds", async ({ page }) => {
+  test.setTimeout(90_000);
   await page.clock.install();
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  await page.clock.runFor(1_500);
-  await expect(dialog(page)).toBeVisible();
-
-  await dialog(page).getByRole("button", { name: "Close" }).first().click();
+  await page.clock.runFor(5_000);
   await expect(dialog(page)).toBeHidden();
-  await page.clock.runFor(14_000);
-  await expect(dialog(page)).toBeHidden();
-  await page.clock.runFor(1_500);
+  await page.clock.runFor(26_000);
   await expect(dialog(page)).toBeVisible();
 });
 
 test("while the form pops up, the page still scrolls and works, and focus stays put", async ({ page }) => {
+  test.setTimeout(90_000);
   await page.clock.install();
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  await page.clock.runFor(15_500);
+  await page.clock.runFor(30_500);
   const form = dialog(page);
   await expect(form).toBeVisible();
   // Opened by the timer: focus isn't pulled into the form.
@@ -241,7 +242,7 @@ test("once a message is sent, the form stops popping up", async ({ page }) => {
   await form.getByRole("button", { name: "Send message" }).click();
   await expect(form.getByText("Thank you!")).toBeVisible();
   await form.getByRole("button", { name: "Close" }).first().click();
-  await page.clock.runFor(16_000);
+  await page.clock.runFor(31_000);
   await expect(dialog(page)).toBeHidden();
 });
 
