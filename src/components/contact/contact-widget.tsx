@@ -17,9 +17,9 @@ import { markSeen, seenThisVisit, sentThisVisit, useContact } from "./contact-co
 import { ContactForm } from "./contact-form";
 
 /**
- * The round contact button, bottom right of every page, and the small form it
- * opens: a panel above the button on computers, a short sheet from the bottom
- * on phones. Any "Contact" link on the site opens the same form, and
+ * The round contact button, bottom left of every page, and the small form it
+ * opens: a compact panel above the button on the left on computers, a short
+ * sheet from the bottom on phones. Any "Contact" link on the site opens the same form, and
  * `?contact` in the address opens it on arrival (old /contact links redirect
  * there).
  *
@@ -70,14 +70,14 @@ export function ContactWidget() {
         aria-label="Contact us"
         aria-haspopup="dialog"
         className={cn(
-          "group fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex size-14 items-center justify-center rounded-full bg-jh-bright text-jh-navy shadow-lg shadow-jh-navy/20 ring-4 ring-white/80 transition-all duration-300 hover:scale-105 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-jh-navy active:scale-95 sm:right-6 sm:bottom-6 print:hidden",
+          "group fixed left-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex size-11 items-center justify-center rounded-full bg-jh-bright text-jh-navy shadow-md shadow-jh-navy/20 ring-2 ring-white/80 transition-all duration-300 hover:scale-105 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-jh-navy active:scale-95 sm:left-6 sm:bottom-6 print:hidden",
           open && "pointer-events-none scale-90 opacity-0",
         )}
       >
-        <MessageCircle aria-hidden className="size-6" strokeWidth={2} />
+        <MessageCircle aria-hidden className="size-5" strokeWidth={2} />
         <span
           aria-hidden
-          className="pointer-events-none absolute right-full mr-3 hidden rounded-sm bg-jh-navy px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-white opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-100 sm:block"
+          className="pointer-events-none absolute left-full ml-2.5 hidden rounded-sm bg-jh-navy px-3 py-1 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-100 sm:block"
         >
           Contact us
         </span>
@@ -106,32 +106,43 @@ export function ContactWidget() {
           overlay={false}
           showCloseButton={false}
           // Opened by the timer: don't pull focus away from what the visitor is doing.
-          initialFocus={!byTimer}
+          // Opened by the visitor: straight into the Name box.
+          initialFocus={byTimer ? false : () => document.querySelector<HTMLElement>("[data-contact-form] input[name=name]") ?? true}
           finalFocus={!byTimer}
           className={cn(
             // Phones: a short sheet from the bottom, so the page above stays in view and scrolls.
-            "top-auto bottom-0 left-0 max-h-[62dvh] w-full max-w-full translate-x-0 translate-y-0 gap-4 overflow-y-auto overscroll-contain rounded-t-3xl rounded-b-none p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-12px_40px_-12px] shadow-jh-navy/30 data-open:slide-in-from-bottom-8 data-open:zoom-in-100",
-            // Computers: a panel above the button.
-            "sm:top-auto sm:right-6 sm:bottom-24 sm:left-auto sm:max-h-[calc(100dvh-8rem)] sm:max-w-md sm:rounded-3xl sm:p-6 sm:shadow-2xl sm:data-open:slide-in-from-bottom-4",
+            "top-auto bottom-0 left-0 max-h-[62dvh] w-full max-w-full translate-x-0 translate-y-0 gap-0 overflow-y-auto overscroll-contain rounded-t-2xl rounded-b-none p-0 shadow-[0_-12px_40px_-12px] shadow-jh-navy/30 ring-0 data-open:slide-in-from-bottom-8 data-open:zoom-in-100",
+            // Computers: a small panel on the left, above the round button.
+            "sm:top-auto sm:right-auto sm:bottom-20 sm:left-6 sm:max-h-[calc(100dvh-8rem)] sm:w-[23rem] sm:max-w-[calc(100vw-3rem)] sm:rounded-2xl sm:shadow-2xl sm:ring-1 sm:ring-jh-navy/10 sm:data-open:slide-in-from-left-4 sm:data-open:slide-in-from-bottom-0",
             "data-open:duration-300 data-closed:duration-200",
           )}
         >
-          <DialogHeader className="pr-10">
-            <DialogTitle className="text-2xl font-semibold">Contact us</DialogTitle>
-            <DialogDescription>
-              Tell us what you need and we&apos;ll get back to you shortly. Or email{" "}
-              <a href={`mailto:${site.email}`}>{site.email}</a>.
-            </DialogDescription>
-          </DialogHeader>
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            aria-label="Close"
-            className="absolute top-4 right-4 flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-jh-bright"
-          >
-            <X aria-hidden className="size-5" />
-          </button>
-          <ContactForm key={round} topic={topic} onDone={() => setOpen(false)} />
+          {/* A navy band with the title and our email. */}
+          <div className="relative bg-jh-navy px-5 pt-4 pb-4 text-white">
+            <DialogHeader className="gap-1 pr-10 text-left">
+              <DialogTitle className="font-heading text-xl font-medium text-white">Contact us</DialogTitle>
+              <DialogDescription className="text-sm leading-snug text-white/80">
+                Tell us what you need and we&apos;ll get back to you shortly.
+              </DialogDescription>
+            </DialogHeader>
+            <a
+              href={`mailto:${site.email}`}
+              className="mt-2 inline-block text-sm font-medium text-white underline decoration-white/40 underline-offset-4 hover:decoration-white"
+            >
+              {site.email}
+            </a>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close"
+              className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
+            >
+              <X aria-hidden className="size-4.5" />
+            </button>
+          </div>
+          <div className="px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-5">
+            <ContactForm key={round} topic={topic} onDone={() => setOpen(false)} />
+          </div>
         </DialogContent>
       </Dialog>
     </>

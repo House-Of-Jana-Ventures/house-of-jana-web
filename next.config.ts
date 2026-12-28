@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The contact button sits bottom left, so Next.js's own badge (development only) goes right.
+  devIndicators: { position: "bottom-right" },
   cacheComponents: true,
   images: {
     formats: ["image/avif", "image/webp"],

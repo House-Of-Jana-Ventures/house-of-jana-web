@@ -182,10 +182,11 @@ test("the form pops up once, 30 seconds after arriving, in its usual place", asy
   await expect(dialog(page)).toBeHidden();
   await page.clock.runFor(1_500);
   await expect(dialog(page)).toBeVisible();
-  // Bottom right on a computer, above the round button.
+  // A small panel bottom left on a computer, above the round button.
   const box = (await dialog(page).boundingBox())!;
   const viewport = page.viewportSize()!;
-  expect(box.x + box.width).toBeGreaterThan(viewport.width - 60);
+  expect(box.x).toBeLessThan(60);
+  expect(box.width).toBeLessThanOrEqual(400);
   expect(box.y + box.height).toBeGreaterThan(viewport.height - 140);
 
   // Closed: it doesn't come back this visit, even after a reload.
