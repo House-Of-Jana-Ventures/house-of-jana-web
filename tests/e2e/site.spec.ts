@@ -169,10 +169,11 @@ test("the form pops up every 15 seconds, even after closing, in its usual place"
   await expect(dialog(page)).toBeHidden();
   await page.clock.runFor(1_500);
   await expect(dialog(page)).toBeVisible();
-  // Bottom right on a computer, above the round button.
+  // A small panel bottom left on a computer, above the round button.
   const box = (await dialog(page).boundingBox())!;
   const viewport = page.viewportSize()!;
-  expect(box.x + box.width).toBeGreaterThan(viewport.width - 60);
+  expect(box.x).toBeLessThan(60);
+  expect(box.width).toBeLessThanOrEqual(400);
   expect(box.y + box.height).toBeGreaterThan(viewport.height - 140);
 
   // Closed: back again 15 seconds later.

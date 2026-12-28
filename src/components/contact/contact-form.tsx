@@ -76,10 +76,10 @@ export function ContactForm({ topic, onDone }: { topic: string | null; onDone: (
 
   if (state.status === "sent")
     return (
-      <div role="status" className="flex flex-col items-center gap-3 py-6 text-center">
-        <CheckCircle2 aria-hidden className="size-12 text-jh-deep" strokeWidth={1.5} />
-        <p className="font-heading text-2xl">Thank you!</p>
-        <p className="text-muted-foreground">
+      <div role="status" className="flex flex-col items-center gap-2.5 py-4 text-center">
+        <CheckCircle2 aria-hidden className="size-10 text-jh-deep" strokeWidth={1.5} />
+        <p className="font-heading text-xl">Thank you!</p>
+        <p className="text-sm text-muted-foreground">
           We&apos;ve received your message and will be in touch shortly.
         </p>
         <Button className="mt-2" variant="outline" onClick={onDone}>
@@ -162,7 +162,7 @@ function FormFields({
   const describedBy = (field: ContactField) => (errors[field] ? `${id}-${field}-error` : undefined);
 
   return (
-    <form ref={formRef} action={action} noValidate className="flex flex-col gap-3.5">
+    <form ref={formRef} action={action} noValidate data-contact-form className="flex flex-col gap-3">
       <p className="-mt-1 text-xs text-muted-foreground">
         Fields marked <span className="text-destructive">*</span> are required.
       </p>
@@ -174,10 +174,10 @@ function FormFields({
         <input type="text" name="jh_trap" tabIndex={-1} autoComplete="off" defaultValue="" />
       </div>
 
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-x-2.5 gap-y-3">
         {FIELDS.map((field) => (
-          <div key={field.name} className="flex flex-col gap-1.5">
-            <Label htmlFor={`${id}-${field.name}`} className="gap-0.5">
+          <div key={field.name} className="flex min-w-0 flex-col gap-1">
+            <Label htmlFor={`${id}-${field.name}`} className="gap-0.5 text-xs">
               {field.label}
               <Required />
             </Label>
@@ -194,7 +194,7 @@ function FormFields({
               aria-describedby={describedBy(field.name)}
               onBlur={check}
               onChange={recheck}
-              className="h-10 bg-white"
+              className="h-9 bg-white text-sm"
             />
             {errors[field.name] ? (
               <p id={`${id}-${field.name}-error`} className="text-xs text-destructive">
@@ -214,8 +214,8 @@ function FormFields({
         ))}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${id}-message`} className="gap-0.5">
+      <div className="flex flex-col gap-1">
+        <Label htmlFor={`${id}-message`} className="gap-0.5 text-xs">
           How can we help?
           <Required />
         </Label>
@@ -223,7 +223,7 @@ function FormFields({
           id={`${id}-message`}
           name="message"
           required
-          rows={4}
+          rows={3}
           maxLength={LIMITS.message}
           defaultValue={values?.message ?? initial.message}
           aria-invalid={errors.message ? true : undefined}
@@ -231,7 +231,7 @@ function FormFields({
           onBlur={check}
           onChange={recheck}
           placeholder="The products, textures, lengths or quantities you're interested in…"
-          className="min-h-24 bg-white"
+          className="min-h-20 bg-white text-sm"
         />
         {errors.message ? (
           <p id={`${id}-message-error`} className="text-xs text-destructive">
@@ -246,7 +246,7 @@ function FormFields({
         </p>
       ) : null}
 
-      <Button type="submit" disabled={pending} className="mt-1 h-11 text-base font-semibold">
+      <Button type="submit" disabled={pending} className="mt-0.5 h-10 text-sm font-semibold">
         {pending ? (
           <>
             <Loader2 aria-hidden className="animate-spin" /> Sending…
@@ -258,18 +258,13 @@ function FormFields({
         )}
       </Button>
 
-      <div className="flex items-center gap-3 text-xs text-muted-foreground" aria-hidden>
-        <span className="h-px flex-1 bg-border" />
-        or
-        <span className="h-px flex-1 bg-border" />
-      </div>
       <a
         href={site.whatsapp}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex h-11 items-center justify-center gap-2 rounded-full border border-[#25D366]/50 bg-white text-base font-semibold text-jh-navy transition-colors hover:bg-[#25D366]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
+        className="flex items-center justify-center gap-1.5 rounded-sm py-1 text-sm font-medium text-jh-navy underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366]"
       >
-        <WhatsAppIcon className="size-5" />
+        <WhatsAppIcon className="size-4" />
         Chat with us on WhatsApp
         <span className="sr-only">(opens in a new tab)</span>
       </a>
