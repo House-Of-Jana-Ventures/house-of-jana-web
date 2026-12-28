@@ -48,7 +48,8 @@ export function Header({ menu = [], account }: { menu?: MenuCategory[]; account?
                 width={317}
                 height={140}
                 priority
-                className="h-[54px] w-auto max-lg:h-11"
+                // Bigger and crisper inside the same 100px (80px on phones) bar.
+                className="h-[78px] w-auto [filter:contrast(1.35)_saturate(1.3)] max-lg:h-[60px]"
               />
             </Link>
 
