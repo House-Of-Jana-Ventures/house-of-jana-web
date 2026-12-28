@@ -21,9 +21,9 @@ export function Hero() {
         sizes="100vw"
         className="-z-20 object-cover motion-safe:animate-[jh-zoom_24s_ease-out_forwards]"
       />
-      {/* The photo stays clear; the words sit on a soft frosted panel so they read easily. */}
+      {/* The photo stays clear; the words sit on a soft frosted panel, on the right, so they read easily. */}
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-20 lg:py-24">
-        <div className="max-w-3xl rounded-[2rem] bg-white/80 p-6 motion-safe:animate-[jh-from-right_0.9s_cubic-bezier(0.22,1,0.36,1)_both] shadow-2xl shadow-jh-navy/15 ring-1 ring-white/70 backdrop-blur-md sm:p-10">
+        <div className="ml-auto max-w-3xl rounded-[2rem] bg-white/80 p-6 motion-safe:animate-[jh-from-right_0.9s_cubic-bezier(0.22,1,0.36,1)_both] shadow-2xl shadow-jh-navy/15 ring-1 ring-white/70 backdrop-blur-md sm:p-10">
         <p className="text-xs font-semibold tracking-[0.3em] text-jh-deep uppercase">
           {hero.eyebrow}
         </p>
