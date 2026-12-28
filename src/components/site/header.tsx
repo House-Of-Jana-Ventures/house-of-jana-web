@@ -46,7 +46,8 @@ export function Header() {
             width={317}
             height={140}
             priority
-            className="h-12 w-auto"
+            // Bigger and crisper inside the same 72px bar.
+            className="h-16 w-auto [filter:contrast(1.35)_saturate(1.3)]"
           />
         </Link>
 

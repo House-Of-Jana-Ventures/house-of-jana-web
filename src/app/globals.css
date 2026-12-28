@@ -168,6 +168,18 @@
   }
 }
 
+/* The hero's words slide in from the right. */
+@keyframes jh-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(72px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 /* The round contact button's soft ring. */
 @keyframes jh-breathe {
   0% {

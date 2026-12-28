@@ -23,12 +23,22 @@ export function Hero() {
       />
       {/* The photo stays clear; the words sit on a soft frosted panel so they read easily. */}
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-20 lg:py-24">
-        <div className="max-w-3xl rounded-[2rem] bg-white/80 p-6 shadow-2xl shadow-jh-navy/15 ring-1 ring-white/70 backdrop-blur-md sm:p-10">
+        <div className="max-w-3xl rounded-[2rem] bg-white/80 p-6 motion-safe:animate-[jh-from-right_0.9s_cubic-bezier(0.22,1,0.36,1)_both] shadow-2xl shadow-jh-navy/15 ring-1 ring-white/70 backdrop-blur-md sm:p-10">
         <p className="text-xs font-semibold tracking-[0.3em] text-jh-deep uppercase">
           {hero.eyebrow}
         </p>
         <h1 className="mt-5 max-w-4xl text-[2.6rem] leading-[1.08] font-semibold sm:text-6xl lg:text-7xl">
-          <BlurText text={hero.title} delay={90} animateBy="words" direction="bottom" />
+          {/* The words come in from the right, one after another. */}
+          <BlurText
+            text={hero.title}
+            delay={90}
+            animateBy="words"
+            animationFrom={{ filter: "blur(10px)", opacity: 0, x: 60 }}
+            animationTo={[
+              { filter: "blur(5px)", opacity: 0.5, x: -4 },
+              { filter: "blur(0px)", opacity: 1, x: 0 },
+            ]}
+          />
         </h1>
         <Reveal delay={0.4}>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
